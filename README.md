@@ -28,7 +28,7 @@ Many small offices still keep staff details on paper or in scattered spreadsheet
 It comes in two versions:
 
 - **Desktop app** in Java Swing. Every screen is custom-painted, with smooth animations, 3D charts and a dark theme.
-- **Web version** in plain HTML, CSS and JavaScript, with 3D animations. It runs in any browser and saves its data in that browser. [Open it here.](https://mohaimenur007.github.io/MY-PROJECT-1.1/)
+- **Web version** in plain HTML, CSS and JavaScript, with a clean light design and motion. It opens with a landing page: a 3D deck of employee records that follows your mouse, and a scroll-driven walk-through of adding, finding, editing and removing staff. It runs in any browser and saves its data in that browser. [Open it here.](https://mohaimenur007.github.io/MY-PROJECT-1.1/)
 
 ---
 
@@ -43,7 +43,7 @@ It comes in two versions:
 - Count-up cards: number of employees, monthly payroll, average salary and job titles
 - **Isometric 3D bar chart** of headcount by job title, with bars that grow in and lift on hover
 - Animated donut chart of education levels, and a list of the latest employees
-- Web version only: a **3D team carousel** you can drag to spin
+- Web version: a side panel with each employee's full details, smooth page transitions, animated toasts and confirm dialogs
 
 **Employees**
 - Table with avatars, ID badges and salaries, plus live search by any field
@@ -73,9 +73,9 @@ It comes in two versions:
 
 ### Web version
 
-| Sign in | Dashboard |
+| Landing page | Dashboard |
 |:---:|:---:|
-| <img src="screenshots/web-login.jpg" alt="Web sign-in screen over animated 3D cubes" width="100%"> | <img src="screenshots/web-dashboard.jpg" alt="Web dashboard with 3D tilt cards, isometric chart, donut and 3D team carousel" width="100%"> |
+| <img src="screenshots/web-home.jpg" alt="Web landing page with a 3D deck of employee record cards" width="100%"> | <img src="screenshots/web-dashboard.jpg" alt="Web dashboard with headcount, payroll, job titles and education" width="100%"> |
 | **Employees** | **Add or edit** |
 | <img src="screenshots/web-employees.jpg" alt="Web employee table with search" width="100%"> | <img src="screenshots/web-form.jpg" alt="Web employee form with validation" width="100%"> |
 
