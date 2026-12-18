@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Employee Management · Web</title>
+<meta name="description" content="Employee Management web version: 3D dashboard, team carousel, search, add, edit and remove employees.">
+<style>
+:root{
+  --bg:#090c1c;--panel:#0e1228;--card:#151a36;--card2:#1c2244;--side:#0b0e20;--border:#2a325c;
+  --accent:#508cff;--accent2:#8c5cff;--cyan:#22d3ee;--green:#34d399;--amber:#fbbf24;--red:#f85a64;
+  --text:#e8ecff;--text2:#96a0c6;--muted:#5c668e;--r:18px;
+  --font:"Segoe UI",Inter,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font:14px/1.45 var(--font);overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.hidden{display:none!important}
+
+/* ---------- sign in ---------- */
+#login{position:fixed;inset:0;display:grid;place-items:center}
+#bg3d{position:absolute;inset:0;width:100%;height:100%}
+.glass{position:relative;width:min(400px,92vw);padding:34px 36px 28px;border-radius:26px;
+  background:linear-gradient(180deg,rgba(30,36,76,.88),rgba(16,20,46,.92));backdrop-filter:blur(14px);
+  border:1px solid rgba(34,211,238,.35);box-shadow:0 30px 80px rgba(0,0,0,.45);
+  animation:rise .7s cubic-bezier(.2,.8,.2,1) both .9s}
+@keyframes rise{from{opacity:0;transform:translateY(40px) scale(.97)}to{opacity:1;transform:none}}
+.shake{animation:shake .42s}
+@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.logo3d{width:56px;height:56px;perspective:300px;margin-bottom:14px}
+.cube{width:28px;height:28px;position:relative;transform-style:preserve-3d;margin:14px;animation:spin 6s linear infinite}
+.cube i{position:absolute;inset:0;border:1.5px solid var(--cyan);background:rgba(34,211,238,.18)}
+.cube i:nth-child(1){transform:translateZ(14px)}.cube i:nth-child(2){transform:rotateY(180deg) translateZ(14px)}
+.cube i:nth-child(3){transform:rotateY(90deg) translateZ(14px)}.cube i:nth-child(4){transform:rotateY(-90deg) translateZ(14px)}
+.cube i:nth-child(5){transform:rotateX(90deg) translateZ(14px)}.cube i:nth-child(6){transform:rotateX(-90deg) translateZ(14px)}
+@keyframes spin{to{transform:rotateX(360deg) rotateY(720deg)}}
+h1{font-size:26px;letter-spacing:-.01em}
+.sub{color:var(--text2)}
+.field{display:block;margin-top:14px}
+.field span{display:block;font-size:11.5px;font-weight:700;color:var(--text2);letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px}
+.input{width:100%;height:44px;border-radius:12px;border:1px solid var(--border);background:#0a0d1e;padding:0 14px;outline:none;transition:border-color .2s,box-shadow .2s}
+.input:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(80,140,255,.18)}
+.input.bad{border-color:var(--red);box-shadow:0 0 0 4px rgba(248,90,100,.14)}
+.err{display:block;min-height:17px;color:var(--red);font-size:11.5px;margin-top:4px;font-style:normal}
+.btn{position:relative;overflow:hidden;height:44px;padding:0 20px;border-radius:13px;font-weight:700;color:#fff;
+  background:linear-gradient(135deg,#6aa0ff,var(--accent) 45%,var(--accent2));box-shadow:0 8px 24px rgba(80,140,255,.28);
+  transition:transform .18s,box-shadow .18s,filter .18s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(80,140,255,.4);filter:brightness(1.06)}
+.btn:active{transform:translateY(0)}
+.btn.ghost{background:rgba(80,140,255,.12);border:1px solid rgba(80,140,255,.45);box-shadow:none}
+.btn.danger{background:rgba(248,90,100,.12);border:1px solid rgba(248,90,100,.5);box-shadow:none}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:rip .6s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(4);opacity:0}}
+.hint{color:var(--muted);font-size:12px;margin-top:14px}
+#splash{position:fixed;inset:0;display:grid;place-items:center;z-index:5;transition:opacity .5s;pointer-events:none}
+#splash .bar{width:240px;height:5px;border-radius:5px;background:var(--border);overflow:hidden;margin:18px auto 0}
+#splash .bar b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--accent2));animation:load .85s ease forwards}
+@keyframes load{to{width:100%}}
+
+/* ---------- shell ---------- */
+#app{display:grid;grid-template-columns:236px 1fr;height:100vh}
+aside{background:var(--side);border-right:1px solid var(--border);padding:22px 14px;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 22px}
+.brand .logo3d{margin:0;width:40px;height:40px}.brand .cube{width:20px;height:20px;margin:10px}
+.brand .cube i:nth-child(1){transform:translateZ(10px)}.brand .cube i:nth-child(2){transform:rotateY(180deg) translateZ(10px)}
+.brand .cube i:nth-child(3){transform:rotateY(90deg) translateZ(10px)}.brand .cube i:nth-child(4){transform:rotateY(-90deg) translateZ(10px)}
+.brand .cube i:nth-child(5){transform:rotateX(90deg) translateZ(10px)}.brand .cube i:nth-child(6){transform:rotateX(-90deg) translateZ(10px)}
+.brand b{display:block;font-size:14px}.brand small{color:var(--text2)}
+.menu{position:relative;display:flex;flex-direction:column;gap:6px}
+.menu small{color:var(--muted);font-weight:700;font-size:11.5px;padding:0 10px 8px}
+.pill{position:absolute;left:0;right:0;height:44px;border-radius:14px;background:linear-gradient(90deg,rgba(80,140,255,.28),rgba(140,92,255,.12));transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.pill:before{content:"";position:absolute;left:0;top:12px;width:3.5px;height:20px;border-radius:3px;background:var(--cyan)}
+.nav{position:relative;display:flex;align-items:center;gap:12px;height:44px;padding:0 16px;border-radius:14px;color:var(--text2);transition:color .2s,background .2s,padding .2s}
+.nav:hover{color:var(--text);background:rgba(255,255,255,.04);padding-left:19px}
+.nav.on{color:var(--text);font-weight:700}
+.nav svg{width:20px;height:20px;flex:none}
+aside .grow{flex:1}
+main{overflow:auto;padding:26px 30px 30px;position:relative}
+main:before{content:"";position:fixed;right:-120px;top:-160px;width:520px;height:520px;border-radius:50%;background:radial-gradient(rgba(140,92,255,.18),transparent 65%);pointer-events:none}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
+.chip{display:flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;border-radius:24px;background:var(--card);border:1px solid var(--border)}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;font-size:13px;flex:none}
+.chip small{display:block;color:var(--green);font-size:11px}
+.view{animation:viewIn .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes viewIn{from{opacity:0;transform:translateX(34px)}to{opacity:1;transform:none}}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--border);border-radius:var(--r);padding:18px 20px}
+.card h3{font-size:17px}.card .sub{font-size:12px}
+
+/* KPI cards with 3D tilt */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:18px;perspective:900px}
+.kpi{position:relative;overflow:hidden;transform-style:preserve-3d;transition:transform .15s ease-out,box-shadow .2s;min-height:112px}
+.kpi:hover{box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.kpi .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;transform:translateZ(30px)}
+.kpi .lbl{position:absolute;left:68px;top:27px;color:var(--text2);font-size:12px}
+.kpi .num{font-size:25px;font-weight:800;margin-top:14px;transform:translateZ(40px)}
+.kpi .glow{position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;opacity:.35;filter:blur(18px)}
+.grid3{display:grid;grid-template-columns:1.25fr .8fr .95fr;gap:16px}
+.chart{width:100%;height:300px;display:block}
+.legend{display:grid;gap:8px;margin-top:10px}
+.legend div{display:flex;align-items:center;gap:8px;color:var(--text2);font-size:12.5px}
+.legend i{width:10px;height:10px;border-radius:3px}.legend b{margin-left:auto;color:var(--text);font-weight:600}
+.recent{display:grid;gap:12px;margin-top:12px}
+.person{display:flex;gap:12px;align-items:center;opacity:0;animation:fadeUp .5s forwards}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.person b{display:block;font-size:13.5px}.person small{color:var(--text2)}
+
+/* 3D team carousel */
+.stage{height:230px;perspective:900px;overflow:hidden;display:grid;place-items:center;margin-top:6px;cursor:grab;user-select:none}
+.ring{position:relative;width:132px;height:170px;transform-style:preserve-3d}
+.tcard{position:absolute;inset:0;border-radius:16px;padding:14px 10px;font-size:12.5px;text-align:center;background:linear-gradient(160deg,rgba(80,140,255,.22),rgba(140,92,255,.16));
+  border:1px solid rgba(150,170,255,.35);backface-visibility:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.tcard .av{width:46px;height:46px;margin:0 auto 8px;font-size:15px}
+.tcard b{display:block}.tcard small{color:var(--text2);display:block}
+.tcard em{display:inline-block;margin-top:10px;font-style:normal;font-size:12px;padding:3px 10px;border-radius:10px;background:rgba(52,211,153,.15);color:var(--green);font-weight:700}
+
+/* table */
+.bar{display:flex;gap:10px;align-items:center;margin-bottom:14px}
+.search{position:relative;flex:1}.search svg{position:absolute;right:14px;top:12px;width:18px;color:var(--muted)}
+table{width:100%;border-collapse:collapse}
+th{font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);text-align:left;padding:12px 10px;border-bottom:1px solid var(--border)}
+td{padding:10px;border-bottom:1px solid rgba(42,50,92,.6);color:var(--text2);white-space:nowrap}
+tbody tr{opacity:0;animation:rowIn .45s cubic-bezier(.2,.8,.2,1) forwards;transition:background .2s}
+@keyframes rowIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+tbody tr:hover{background:rgba(255,255,255,.035)}
+tbody tr.sel{background:rgba(80,140,255,.2);box-shadow:inset 3px 0 var(--cyan)}
+.who{display:flex;align-items:center;gap:10px}.who b{display:block;color:var(--text)}.who small{color:var(--text2)}
+.idp{display:inline-block;padding:2px 9px;border-radius:11px;background:rgba(140,92,255,.22);color:#c4b5fd;font-weight:700;font-size:12px}
+.sal{color:var(--green);font-weight:700}
+.tablewrap{overflow:auto;max-height:calc(100vh - 230px)}
+.count{color:var(--text2);font-size:12px;margin-top:10px}
+
+/* form */
+.form{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px}
+.form .wide{grid-column:1/-1}
+.formhead{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.idbig{color:var(--cyan);font-size:20px;font-weight:800;text-align:right}.idbig small{display:block;color:var(--muted);font-size:11px;font-weight:700}
+.actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+
+/* modal + toasts */
+.modal{position:fixed;inset:0;background:rgba(5,7,18,.6);backdrop-filter:blur(4px);display:grid;place-items:center;z-index:20;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.modal .card{width:min(420px,92vw);animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{opacity:0;transform:scale(.88) translateY(10px)}}
+#toasts{position:fixed;top:18px;left:50%;transform:translateX(-50%);display:grid;gap:10px;z-index:30}
+.toast{display:flex;align-items:center;gap:10px;padding:12px 18px;border-radius:14px;background:#181e3e;border:1px solid;font-weight:700;box-shadow:0 12px 30px rgba(0,0,0,.4);animation:tin .35s cubic-bezier(.2,.8,.2,1)}
+.toast.out{animation:tout .4s forwards}
+@keyframes tin{from{opacity:0;transform:translateY(-16px)}}@keyframes tout{to{opacity:0;transform:translateY(-16px)}}
+.skel{border-radius:10px;background:linear-gradient(90deg,#151a36 25%,#202852 50%,#151a36 75%);background-size:200% 100%;animation:sh 1.1s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(2,1fr)}.grid3{grid-template-columns:1fr}}
+@media (max-width:760px){#app{grid-template-columns:1fr}aside{display:none}.form{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="splash"><div style="text-align:center"><div class="logo3d" style="margin:0 auto 6px;width:84px;height:84px"><div class="cube" style="width:44px;height:44px;margin:20px"><i style="transform:translateZ(22px)"></i><i style="transform:rotateY(180deg) translateZ(22px)"></i><i style="transform:rotateY(90deg) translateZ(22px)"></i><i style="transform:rotateY(-90deg) translateZ(22px)"></i><i style="transform:rotateX(90deg) translateZ(22px)"></i><i style="transform:rotateX(-90deg) translateZ(22px)"></i></div></div><h1>Employee Management</h1><div class="bar"><b></b></div></div></div>
+
+<section id="login">
+  <canvas id="bg3d"></canvas>
+  <form class="glass" id="loginForm" autocomplete="off">
+    <div class="logo3d"><div class="cube"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    <h1>Welcome back</h1>
+    <p class="sub">Sign in to manage your team</p>
+    <label class="field"><span>Username</span><input class="input" id="lu" placeholder="Username"></label>
+    <label class="field"><span>Password</span><input class="input" id="lp" type="password" placeholder="Password"></label>
+    <span class="err" id="lerr"></span>
+    <button class="btn" style="width:100%;margin-top:6px">Sign in</button>
+    <p class="hint">Demo: <b>java</b> / <b>1234</b> · data stays in this browser only.</p>
+  </form>
+</section>
+
+<div id="app" class="hidden">
+  <aside>
+    <div class="brand"><div class="logo3d"><div class="cube"><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div><b>Employee</b><small>Management</small></div></div>
+    <nav class="menu" id="menu">
+      <small>MENU</small>
+      <div class="pill" id="pill"></div>
+      <button class="nav" data-v="dashboard"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="7" height="9" rx="2"/><rect x="11" y="2" width="7" height="5" rx="2"/><rect x="2" y="13" width="7" height="5" rx="2"/><rect x="11" y="9" width="7" height="9" rx="2"/></svg>Dashboard</button>
+      <button class="nav" data-v="employees"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="6" r="3"/><path d="M1 17a6 6 0 0 1 12 0"/><circle cx="14.5" cy="6.5" r="2.5"/><path d="M13 12a5 5 0 0 1 6 5"/></svg>Employees</button>
+      <button class="nav" data-v="add"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="8"/><path d="M10 6v8M6 10h8"/></svg>Add employee</button>
+      <button class="nav" data-v="settings"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="3"/><path d="M10 1.5v3M10 15.5v3M1.5 10h3M15.5 10h3M4 4l2 2M14 14l2 2M4 16l2-2M14 6l2-2"/></svg>Settings</button>
+    </nav>
+    <div class="grow"></div>
+    <button class="nav" id="logout"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 10h10M14 6l4 4-4 4M11 3H3v14h8"/></svg>Sign out</button>
+  </aside>
+  <main>
+    <div class="top"><div><h1 id="title">Dashboard</h1><p class="sub" id="subtitle"></p></div><div class="chip"><div class="av" style="background:linear-gradient(135deg,var(--accent),var(--accent2))" id="uav">J</div><div><b id="uname">java</b><small>● Admin</small></div></div></div>
+    <div id="view"></div>
+  </main>
+</div>
+<div id="toasts"></div>
+
+<script>
+/* ================= storage (per browser) ================= */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const SEED = [
+ ["Ayesha Rahman","Abdur Rahman","14/03/1994","65000","House 12, Road 5, Dhanmondi, Dhaka","01712345678","ayesha.rahman@primeinvest.com","MBA","HR Manager","1994261234567","24518"],
+ ["Tanvir Hasan","Mizanur Hasan","02/11/1996","52000","Flat 3B, Mirpur 10, Dhaka","01819876543","tanvir.hasan@primeinvest.com","BSc","Software Engineer","5512349876","31907"],
+ ["Nusrat Jahan","Kamal Uddin","21/07/1998","48000","Uttara Sector 7, Dhaka","01911223344","nusrat.jahan@primeinvest.com","BSc","Data Analyst","1998261987654","40215"],
+ ["Rafiul Islam","Shafiqul Islam","09/01/1990","85000","Gulshan 2, Dhaka","01555667788","rafiul.islam@primeinvest.com","MSc","Software Engineer","7712345678","18833"],
+ ["Sadia Afrin","Abul Kalam","30/05/1997","42000","Mohammadpur, Dhaka","01688990011","sadia.afrin@primeinvest.com","BBA","Accountant","1997261456789","52740"],
+ ["Mahmudul Hasan","Rafiqul Hasan","17/09/1992","58000","Bashundhara R/A, Dhaka","01733445566","mahmudul.hasan@primeinvest.com","BSc","Software Engineer","8823456789","60381"],
+ ["Farhana Akter","Jalal Ahmed","11/12/1995","45000","Khilgaon, Dhaka","01822334455","farhana.akter@primeinvest.com","BA","Customer Support","1995261345678","71206"],
+ ["Imran Chowdhury","Nurul Chowdhury","05/04/1988","95000","Banani, Dhaka","01944556677","imran.chowdhury@primeinvest.com","MBA","Operations Lead","6634567890","13579"],
+ ["Sumaiya Islam","Aminul Islam","23/08/1999","40000","Shyamoli, Dhaka","01577889900","sumaiya.islam@primeinvest.com","BBA","Accountant","1999261567890","82064"],
+ ["Arif Mahmud","Habibur Rahman","19/02/1993","55000","Malibagh, Dhaka","01699887766","arif.mahmud@primeinvest.com","BSc","Data Analyst","4456789012","90412"],
+ ["Tasnim Ahmed","Faruk Ahmed","08/06/2000","38000","Banasree, Dhaka","01755443322","tasnim.ahmed@primeinvest.com","HSC","Customer Support","2000261678901","27651"],
+ ["Kamrul Hasan","Anwar Hossain","27/10/1991","62000","Wari, Dhaka","01866554433","kamrul.hasan@primeinvest.com","MSc","Software Engineer","3367890123","35920"]];
+const KEYS = ["name","fatherName","dob","salary","address","phone","email","education","designation","nid","id"];
+let emps = store.get("em.employees", null) || SEED.map(r => Object.fromEntries(KEYS.map((k, i) => [k, r[i]])));
+const save = () => store.set("em.employees", emps);
+
+/* sign-in: salted SHA-256 when available (https), simple hash otherwise */
+async function hash(s) {
+  if (window.crypto && crypto.subtle) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); }
+  let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return "f" + (h >>> 0).toString(16);
+}
+async function account() { let a = store.get("em.auth", null); if (!a) { a = { user: "java", salt: Math.random().toString(36).slice(2) }; a.hash = await hash(a.salt + "1234"); store.set("em.auth", a); } return a; }
+
+/* ================= helpers ================= */
+const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const COLORS = ["#508cff", "#8c5cff", "#22d3ee", "#34d399", "#fbbf24", "#f85a64", "#f472b6", "#a3e635"];
+const colorOf = id => COLORS[Math.abs([...String(id)].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7)) % COLORS.length];
+const initials = n => { const p = n.trim().split(/\s+/); return ((p[0] || "?")[0] + (p.length > 1 ? p[p.length - 1][0] : "")).toUpperCase(); };
+const avatar = (e, size = 34) => `<div class="av" style="width:${size}px;height:${size}px;background:linear-gradient(135deg,${colorOf(e.id)},#8c5cff)">${esc(initials(e.name))}</div>`;
+const tk = n => "Tk " + Math.round(n).toLocaleString("en-US");
+function toast(msg, ok = true) {
+  const t = document.createElement("div"); t.className = "toast"; t.style.borderColor = ok ? "rgba(52,211,153,.6)" : "rgba(248,90,100,.6)";
+  t.innerHTML = `<span style="color:${ok ? "var(--green)" : "var(--red)"}">${ok ? "✓" : "!"}</span>${esc(msg)}`;
+  $("#toasts").append(t); setTimeout(() => { t.classList.add("out"); setTimeout(() => t.remove(), 400); }, 2800);
+}
+document.addEventListener("click", e => { // ripple on every button
+  const b = e.target.closest(".btn"); if (!b) return;
+  const r = b.getBoundingClientRect(), s = Math.max(r.width, r.height), sp = document.createElement("span");
+  sp.className = "ripple"; sp.style.cssText = `width:${s}px;height:${s}px;left:${e.clientX - r.left - s / 2}px;top:${e.clientY - r.top - s / 2}px`;
+  b.append(sp); setTimeout(() => sp.remove(), 600);
+});
+function countUp(el, to, fmt, ms = 1000) { const t0 = performance.now(); (function f(t) { const p = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - p, 3); el.textContent = fmt(to * e); if (p < 1) requestAnimationFrame(f); })(t0); }
+
+/* ================= 3D background (rotating cubes + grid) ================= */
+const V = [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]], FACES = [[0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[1,2,6,5],[0,3,7,4]];
+function cube(g, cx, cy, s, ax, ay, col) {
+  const ca = Math.cos(ax), sa = Math.sin(ax), cb = Math.cos(ay), sb = Math.sin(ay);
+  const p = V.map(([x, y, z]) => { const y1 = y * ca - z * sa, z1 = y * sa + z * ca, x2 = x * cb + z1 * sb, z2 = -x * sb + z1 * cb, k = 4 / (4 + z2); return [cx + x2 * s * k, cy + y1 * s * k, z2]; });
+  FACES.map(f => [f, f.reduce((a, i) => a + p[i][2], 0)]).sort((a, b) => b[1] - a[1]).forEach(([f]) => {
+    g.beginPath(); f.forEach((i, k) => k ? g.lineTo(p[i][0], p[i][1]) : g.moveTo(p[i][0], p[i][1])); g.closePath();
+    g.fillStyle = col + "2e"; g.fill(); g.strokeStyle = col + "dd"; g.lineWidth = 1.3; g.stroke();
+  });
+}
+(function bg() {
+  const c = $("#bg3d"), g = c.getContext("2d"), spots = [[.14,.24],[.82,.18],[.9,.62],[.1,.72],[.32,.86],[.7,.86],[.55,.12],[.24,.5],[.78,.42]];
+  const cubes = spots.map((s, i) => ({ x: s[0], y: s[1], s: 18 + (i * 37 % 30), ph: i * 1.7, c: ["#508cff", "#8c5cff", "#22d3ee"][i % 3], d: .6 + (i * 13 % 7) / 10 }));
+  function frame(t) {
+    if ($("#login").classList.contains("hidden")) return requestAnimationFrame(frame);
+    const w = c.width = innerWidth * devicePixelRatio, h = c.height = innerHeight * devicePixelRatio; g.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+    const W = innerWidth, H = innerHeight, s = t / 1000, hz = H * .58;
+    const grd = g.createLinearGradient(0, 0, 0, H); grd.addColorStop(0, "#080a1a"); grd.addColorStop(1, "#140e30"); g.fillStyle = grd; g.fillRect(0, 0, W, H);
+    [[W * .2, H * .3, W * .45, "80,140,255"], [W * .85, H * .7, W * .4, "140,92,255"]].forEach(([x, y, r, col]) => { const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, `rgba(${col},.24)`); rg.addColorStop(1, `rgba(${col},0)`); g.fillStyle = rg; g.fillRect(0, 0, W, H); });
+    g.lineWidth = 1; for (let i = -16; i <= 16; i++) { g.strokeStyle = "rgba(80,140,255,.16)"; g.beginPath(); g.moveTo(W / 2 + i * 12, hz); g.lineTo(W / 2 + i * W * .18, H); g.stroke(); }
+    const sc = (s * .35) % 1; for (let i = 0; i < 14; i++) { const k = (i + sc) / 14, y = hz + (H - hz) * k * k; g.strokeStyle = `rgba(34,211,238,${.04 + .24 * k})`; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+    [...cubes].sort((a, b) => a.d - b.d).forEach(q => cube(g, q.x * W, q.y * H + Math.sin(s * .9 + q.ph) * 10, q.s * q.d, s * .5 + q.ph, s * .7 + q.ph * .5, q.c));
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+
+/* ================= sign in ================= */
+setTimeout(() => { $("#splash").style.opacity = 0; setTimeout(() => $("#splash").remove(), 500); }, 900);
+$("#loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const a = await account(), ok = $("#lu").value.trim() === a.user && await hash(a.salt + $("#lp").value) === a.hash;
+  $("#lu").classList.toggle("bad", !ok); $("#lp").classList.toggle("bad", !ok);
+  if (!ok) { $("#lerr").textContent = "Wrong username or password. Try again."; const f = $("#loginForm"); f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake"); return; }
+  $("#login").classList.add("hidden"); $("#app").classList.remove("hidden");
+  $("#uname").textContent = a.user; $("#uav").textContent = a.user[0].toUpperCase();
+  go("dashboard");
+});
+$("#logout").onclick = () => { $("#app").classList.add("hidden"); $("#login").classList.remove("hidden"); $("#lp").value = ""; };
+
+/* ================= router ================= */
+let editing = null;
+$("#menu").addEventListener("click", e => { const b = e.target.closest(".nav"); if (!b) return; if (b.dataset.v === "add") editing = null; go(b.dataset.v); });
+function go(v) {
+  const navv = v === "add" && editing ? "employees" : v;
+  const items = [...document.querySelectorAll("#menu .nav")]; items.forEach(n => n.classList.toggle("on", n.dataset.v === navv));
+  const on = items.find(n => n.dataset.v === navv); $("#pill").style.transform = `translateY(${on.offsetTop}px)`;
+  const T = { dashboard: ["Dashboard", "Your team at a glance"], employees: ["Employees", "Search, edit and remove records"], add: [editing ? "Edit employee" : "Add employee", editing ? "Change the details and save; the old record is replaced" : "A new ID is created for each employee"], settings: ["Settings", "Change who can sign in"] }[v];
+  $("#title").textContent = T[0]; $("#subtitle").textContent = T[1];
+  const view = $("#view"); view.className = ""; void view.offsetWidth; view.className = "view";
+  ({ dashboard, employees, add: form, settings })[v](view);
+}
+
+/* ================= dashboard ================= */
+function dashboard(el) {
+  const total = emps.reduce((a, e) => a + +e.salary, 0), titles = {}, edu = {};
+  emps.forEach(e => { titles[e.designation] = (titles[e.designation] || 0) + 1; edu[e.education] = (edu[e.education] || 0) + 1; });
+  const tt = Object.entries(titles).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  const K = [["Employees", emps.length, x => Math.round(x), "#508cff", "M7 6a3 3 0 1 0 0 .1M1 17a6 6 0 0 1 12 0"], ["Monthly payroll", total, tk, "#34d399", "M1 5h18v11H1zM10 7.5a3 3 0 1 0 0 6a3 3 0 1 0 0-6"], ["Average salary", emps.length ? total / emps.length : 0, tk, "#22d3ee", "M3 17h14M5 17v-7M10 17V4M15 17V8"], ["Job titles", tt.length, x => Math.round(x), "#8c5cff", "M1 8l9-5 9 5-9 5zM5 10v4c3 2 7 2 10 0v-4"]];
+  el.innerHTML = `<div class="kpis">${K.map(([l, , , c, d]) => `<div class="card kpi"><div class="glow" style="background:${c}"></div><div class="ic" style="background:${c}33"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="${c}" stroke-width="1.8"><path d="${d}"/></svg></div><div class="lbl">${l}</div><div class="num">0</div></div>`).join("")}</div>
+  <div class="grid3">
+    <div class="card"><h3>Headcount by job title</h3><p class="sub">3D view · hover a bar</p><canvas class="chart" id="iso"></canvas></div>
+    <div class="card"><h3>Education</h3><p class="sub">share of the team</p><svg viewBox="0 0 200 200" style="width:100%;max-height:190px;margin-top:8px" id="donut"></svg><div class="legend" id="eleg"></div></div>
+    <div class="card"><h3>Team spotlight</h3><p class="sub">3D carousel · drag to spin</p><div class="stage" id="stage"><div class="ring" id="ring"></div></div>
+      <h3 style="margin-top:6px;font-size:15px">Recently added</h3><div class="recent">${emps.slice(-3).reverse().map((e, i) => `<div class="person" style="animation-delay:${.3 + i * .12}s">${avatar(e)}<div><b>${esc(e.name)}</b><small>${esc(e.designation)} · #${esc(e.id)}</small></div></div>`).join("")}</div></div>
+  </div>`;
+  el.querySelectorAll(".kpi").forEach((k, i) => {
+    countUp(k.querySelector(".num"), K[i][1], K[i][2]);
+    k.addEventListener("mousemove", e => { const r = k.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; k.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 14}deg) translateY(-3px)`; });
+    k.addEventListener("mouseleave", () => k.style.transform = "");
+  });
+  isoChart($("#iso"), tt); donut($("#donut"), $("#eleg"), Object.entries(edu)); carousel($("#stage"), $("#ring"), emps.slice(0, 6));
+}
+function isoChart(c, data) {
+  const g = c.getContext("2d"); let hover = -1, t0 = performance.now(); const lift = data.map(() => 0), hits = [];
+  c.onmousemove = e => { const r = c.getBoundingClientRect(); hover = hits.findIndex(h => g.isPointInPath(h, (e.clientX - r.left) * devicePixelRatio, (e.clientY - r.top) * devicePixelRatio)); c.style.cursor = hover >= 0 ? "pointer" : ""; };
+  c.onmouseleave = () => hover = -1;
+  (function draw(t) {
+    if (!c.isConnected) return;
+    const W = c.clientWidth, H = c.clientHeight; c.width = W * devicePixelRatio; c.height = H * devicePixelRatio; g.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+    const n = data.length, max = Math.max(1, ...data.map(d => d[1])), cos = Math.cos(Math.PI / 6), sin = .5, LW = 150;
+    const slot = Math.min(64, (W - 60 - LW) / (n * cos + 1.2)), bar = slot * .62, bx = 26 + slot * .4, by = H - 34, maxH = H - 96, grow = (t - t0) / 1100;
+    hits.length = 0;
+    g.fillStyle = "rgba(80,140,255,.1)"; g.strokeStyle = "rgba(80,140,255,.3)"; g.beginPath(); g.moveTo(bx - 14, by + 6); g.lineTo(bx + n * slot * cos + 10, by + 6 - n * slot * sin); g.lineTo(bx + n * slot * cos + 10 + bar * cos, by + 6 - n * slot * sin + bar * sin); g.lineTo(bx - 14 + bar * cos, by + 6 + bar * sin); g.closePath(); g.fill(); g.stroke();
+    data.forEach(([lab, v], i) => {
+      lift[i] += ((i === hover ? 1 : 0) - lift[i]) * .2;
+      const loc = 1 - Math.pow(1 - Math.min(1, Math.max(0, (grow * (n + 2) - i) / 3)), 3), bh = Math.max(4, maxH * v / max) * loc + lift[i] * 10;
+      const x = bx + i * slot * cos, y = by - i * slot * sin, col = COLORS[i % COLORS.length];
+      const L = new Path2D(), R = new Path2D(), T = new Path2D();
+      L.moveTo(x, y); L.lineTo(x + bar * cos, y + bar * sin); L.lineTo(x + bar * cos, y + bar * sin - bh); L.lineTo(x, y - bh); L.closePath();
+      R.moveTo(x + bar * cos, y + bar * sin); R.lineTo(x + 2 * bar * cos, y); R.lineTo(x + 2 * bar * cos, y - bh); R.lineTo(x + bar * cos, y + bar * sin - bh); R.closePath();
+      T.moveTo(x, y - bh); T.lineTo(x + bar * cos, y + bar * sin - bh); T.lineTo(x + 2 * bar * cos, y - bh); T.lineTo(x + bar * cos, y - bar * sin - bh); T.closePath();
+      let gr = g.createLinearGradient(0, y - bh, 0, y); gr.addColorStop(0, col); gr.addColorStop(1, col + "77"); g.fillStyle = gr; g.fill(L);
+      gr = g.createLinearGradient(0, y - bh, 0, y); gr.addColorStop(0, col + "bb"); gr.addColorStop(1, col + "44"); g.fillStyle = gr; g.fill(R);
+      g.fillStyle = "#ffffff"; g.globalAlpha = .55 + .25 * lift[i]; g.fill(T); g.globalAlpha = 1; g.fillStyle = col; g.globalAlpha = .55; g.fill(T); g.globalAlpha = 1;
+      const all = new Path2D(); all.addPath(L); all.addPath(R); all.addPath(T); hits.push(all);
+      g.font = "700 12px " + getComputedStyle(document.body).fontFamily; g.fillStyle = `rgba(232,236,255,${loc})`; g.textAlign = "center"; g.fillText(v, x + bar * cos, y - bar * sin - bh - 8);
+      const lx = W - LW + 6, ly = 24 + i * 26; g.globalAlpha = loc;
+      if (i === hover) { g.fillStyle = "rgba(255,255,255,.06)"; g.fillRect(lx - 6, ly - 15, LW - 4, 23); }
+      g.fillStyle = col; g.fillRect(lx, ly - 9, 10, 10); g.textAlign = "left"; g.fillStyle = i === hover ? "#e8ecff" : "#96a0c6"; g.font = (i === hover ? "700 " : "") + "12px " + getComputedStyle(document.body).fontFamily;
+      g.fillText(lab.length > 17 ? lab.slice(0, 16) + "…" : lab, lx + 16, ly); g.textAlign = "right"; g.fillText(v, W - 8, ly); g.globalAlpha = 1;
+    });
+    requestAnimationFrame(draw);
+  })(t0);
+}
+function donut(svg, leg, data) {
+  const total = data.reduce((a, d) => a + d[1], 0), C = 2 * Math.PI * 70; let off = 0;
+  svg.innerHTML = `<circle cx="100" cy="100" r="70" fill="none" stroke="#2a325c" stroke-width="20"/>` + data.map(([k, v], i) => {
+    const len = C * v / total, s = `<circle cx="100" cy="100" r="70" fill="none" stroke="${COLORS[(i + 2) % 8]}" stroke-width="20" stroke-dasharray="0 ${C}" data-len="${len - 1.5}" data-off="${-off}" transform="rotate(-90 100 100)" style="transition:stroke-dasharray 1s cubic-bezier(.2,.8,.2,1) ${i * .08}s,stroke-width .2s"><title>${esc(k)}: ${v}</title></circle>`; off += len; return s;
+  }).join("") + `<text x="100" y="102" text-anchor="middle" fill="#e8ecff" font-size="28" font-weight="800">${total}</text><text x="100" y="124" text-anchor="middle" fill="#96a0c6" font-size="12">people</text>`;
+  requestAnimationFrame(() => requestAnimationFrame(() => svg.querySelectorAll("circle[data-len]").forEach(c => { c.style.strokeDasharray = `${c.dataset.len} ${C}`; c.style.strokeDashoffset = c.dataset.off; })));
+  leg.innerHTML = data.map(([k, v], i) => `<div><i style="background:${COLORS[(i + 2) % 8]}"></i>${esc(k)}<b>${Math.round(100 * v / total)}%</b></div>`).join("");
+  leg.querySelectorAll("div").forEach((d, i) => { const c = svg.querySelectorAll("circle[data-len]")[i]; d.onmouseenter = () => c.style.strokeWidth = 28; d.onmouseleave = () => c.style.strokeWidth = 20; });
+}
+function carousel(stage, ring, list) {
+  const n = list.length, R = Math.round(74 / Math.tan(Math.PI / Math.max(n, 3)));
+  ring.innerHTML = list.map((e, i) => `<div class="tcard" style="transform:rotateY(${i * 360 / n}deg) translateZ(${R}px)">${avatar(e, 46)}<b>${esc(e.name)}</b><small>${esc(e.designation)}</small><em>${tk(e.salary)}</em></div>`).join("");
+  let ang = 0, vel = .18, drag = null;
+  stage.onpointerdown = e => { drag = e.clientX; stage.setPointerCapture(e.pointerId); stage.style.cursor = "grabbing"; };
+  stage.onpointermove = e => { if (drag == null) return; vel = (e.clientX - drag) * .35; ang += vel; drag = e.clientX; };
+  stage.onpointerup = () => { drag = null; stage.style.cursor = ""; };
+  (function spin() { if (!ring.isConnected) return; if (drag == null) { vel += (.18 - vel) * .03; ang += vel; } ring.style.transform = `translateZ(${-R}px) rotateX(-8deg) rotateY(${ang}deg)`; requestAnimationFrame(spin); })();
+}
+
+/* ================= employees ================= */
+let selected = null;
+function employees(el) {
+  el.innerHTML = `<div class="bar"><div class="search"><input class="input" id="q" placeholder="Search by name, ID, phone or job title"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="6"/><path d="M12.5 12.5 18 18"/></svg></div>
+    <button class="btn ghost" id="ed" disabled>Edit</button><button class="btn danger" id="dl" disabled>Delete</button><button class="btn" id="ad">+ Add employee</button></div>
+    <div class="card" style="padding:6px 8px"><div class="tablewrap"><table><thead><tr><th>Employee</th><th>ID</th><th>Job title</th><th>Phone</th><th>Email</th><th>Education</th><th>Salary</th></tr></thead><tbody id="rows">${Array(6).fill('<tr style="opacity:1;animation:none"><td colspan="7"><div class="skel" style="height:30px"></div></td></tr>').join("")}</tbody></table></div></div><p class="count" id="count"></p>`;
+  const fill = () => {
+    const q = $("#q").value.trim().toLowerCase(), rows = emps.filter(e => !q || [e.name, e.id, e.phone, e.designation, e.email].join(" ").toLowerCase().includes(q));
+    $("#rows").innerHTML = rows.map((e, i) => `<tr data-id="${esc(e.id)}" class="${e.id === selected ? "sel" : ""}" style="animation-delay:${Math.min(i, 12) * .04}s"><td><div class="who">${avatar(e)}<div><b>${esc(e.name)}</b><small>Born ${esc(e.dob)}</small></div></div></td><td><span class="idp">${esc(e.id)}</span></td><td>${esc(e.designation)}</td><td>${esc(e.phone)}</td><td>${esc(e.email)}</td><td>${esc(e.education)}</td><td class="sal">${tk(e.salary)}</td></tr>`).join("") || `<tr style="opacity:1"><td colspan="7" style="text-align:center;padding:40px">No employees match “${esc(q)}”.</td></tr>`;
+    $("#count").textContent = `Showing ${rows.length} of ${emps.length} employees · double-click a row to edit`;
+    const s = !!emps.find(e => e.id === selected); $("#ed").disabled = $("#dl").disabled = !s;
+  };
+  setTimeout(fill, 380); // short skeleton shimmer, then rows slide in
+  $("#q").oninput = fill;
+  $("#rows").onclick = e => { const tr = e.target.closest("tr[data-id]"); if (!tr) return; selected = tr.dataset.id; document.querySelectorAll("#rows tr").forEach(r => r.classList.toggle("sel", r === tr)); $("#ed").disabled = $("#dl").disabled = false; };
+  $("#rows").ondblclick = e => { const tr = e.target.closest("tr[data-id]"); if (tr) { editing = emps.find(x => x.id === tr.dataset.id); go("add"); } };
+  $("#ad").onclick = () => { editing = null; go("add"); };
+  $("#ed").onclick = () => { editing = emps.find(x => x.id === selected); if (editing) go("add"); };
+  $("#dl").onclick = () => { const e = emps.find(x => x.id === selected); if (!e) return;
+    confirmBox(`Remove ${e.name}?`, `ID ${e.id} will be deleted. This cannot be undone.`, () => { emps = emps.filter(x => x.id !== e.id); save(); selected = null; toast(`${e.name} was removed`); fill(); }); };
+}
+function confirmBox(title, text, ok) {
+  const m = document.createElement("div"); m.className = "modal";
+  m.innerHTML = `<div class="card"><h3>${esc(title)}</h3><p class="sub" style="margin:6px 0 18px">${esc(text)}</p><div class="actions" style="margin:0"><button class="btn ghost" data-x>Cancel</button><button class="btn" data-ok style="background:linear-gradient(135deg,#ff7a85,#f85a64)">Remove</button></div></div>`;
+  document.body.append(m); m.onclick = e => { if (e.target === m || e.target.dataset.x !== undefined) m.remove(); if (e.target.dataset.ok !== undefined) { m.remove(); ok(); } };
+}
+
+/* ================= add / edit ================= */
+const SPEC = [["name", "Full name", "e.g. Ayesha Rahman"], ["fatherName", "Father's name", "e.g. Abdur Rahman"], ["dob", "Date of birth", "DD/MM/YYYY"], ["phone", "Phone", "01XXXXXXXXX"], ["email", "Email", "name@company.com"], ["nid", "NID number", "10, 13 or 17 digits"], ["designation", "Job title", "e.g. Data Analyst"], ["salary", "Monthly salary (Tk)", "e.g. 45000"], ["address", "Address", "House, road, area, city", 1]];
+const EDU = ["SSC", "HSC", "Diploma", "BSc", "BBA", "BA", "MSc", "MBA", "MA", "PhD"];
+function newId() { let id; do id = String(10000 + Math.floor(Math.random() * 90000)); while (emps.some(e => e.id === id)); return id; }
+function validate(e) {
+  const err = {};
+  if (e.name.length < 2) err.name = "Enter the full name.";
+  if (e.fatherName.length < 2) err.fatherName = "Enter the father's name.";
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(e.dob);
+  if (!m) err.dob = "Use the format DD/MM/YYYY."; else { const d = new Date(+m[3], m[2] - 1, +m[1]); if (d.getDate() !== +m[1] || d.getMonth() !== m[2] - 1) err.dob = "That date does not exist."; else { const min = new Date(); min.setFullYear(min.getFullYear() - 16); if (d > min) err.dob = "The employee must be at least 16."; } }
+  if (!/^\d{1,9}(\.\d{1,2})?$/.test(e.salary) || +e.salary <= 0) err.salary = "Enter a positive number, e.g. 45000.";
+  if (e.address.length < 3) err.address = "Enter the address.";
+  if (!/^01\d{9}$/.test(e.phone)) err.phone = "Use an 11-digit number starting with 01.";
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e.email)) err.email = "Enter a valid email address.";
+  if (e.designation.length < 2) err.designation = "Enter the job title.";
+  if (!/^(\d{10}|\d{13}|\d{17})$/.test(e.nid)) err.nid = "NID numbers have 10, 13 or 17 digits.";
+  return err;
+}
+function form(el) {
+  const e = editing || { id: newId(), education: "BSc" };
+  el.innerHTML = `<div class="card" id="fcard" style="max-width:980px"><div class="formhead"><div><h3>Employee details</h3><p class="sub">Every field is checked before saving. Phone numbers keep their leading 0.</p></div><div class="idbig"><small>EMPLOYEE ID</small>#${esc(e.id)}</div></div>
+   <div class="form">${SPEC.map(([k, l, ph, wide]) => `<label class="field ${wide ? "wide" : ""}"><span>${l}</span><input class="input" name="${k}" placeholder="${ph}" value="${esc(e[k] || "")}"><i class="err" data-e="${k}"></i></label>`).join("")}
+   <label class="field"><span>Education</span><select class="input" name="education">${EDU.map(x => `<option ${x === e.education ? "selected" : ""}>${x}</option>`).join("")}</select></label></div>
+   <div class="actions"><button class="btn ghost" id="cancel">Cancel</button><button class="btn" id="save">Save employee</button></div></div>`;
+  el.querySelectorAll("input").forEach(i => i.oninput = () => { i.classList.remove("bad"); el.querySelector(`[data-e="${i.name}"]`).textContent = ""; });
+  $("#cancel").onclick = () => { editing = null; go("employees"); };
+  $("#save").onclick = () => {
+    const v = { id: e.id }; el.querySelectorAll("[name]").forEach(i => v[i.name] = i.value.trim());
+    v.phone = v.phone.replace(/[\s-]/g, ""); v.nid = v.nid.replace(/\s/g, ""); v.salary = v.salary.replace(/,/g, "");
+    const err = validate(v);
+    el.querySelectorAll(".err").forEach(x => x.textContent = ""); el.querySelectorAll("input").forEach(i => i.classList.remove("bad"));
+    if (Object.keys(err).length) {
+      Object.entries(err).forEach(([k, m]) => { el.querySelector(`[name="${k}"]`).classList.add("bad"); el.querySelector(`[data-e="${k}"]`).textContent = m; });
+      const c = $("#fcard"); c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake");
+      el.querySelector(".bad").focus(); toast(`Please fix ${Object.keys(err).length} field${Object.keys(err).length > 1 ? "s" : ""}`, false); return;
+    }
+    if (editing) { emps = emps.map(x => x.id === v.id ? v : x); toast(`${v.name} was updated`); } else { emps.push(v); toast(`${v.name} was added`); }
+    save(); editing = null; selected = v.id; go("employees");
+  };
+}
+
+/* ================= settings ================= */
+function settings(el) {
+  el.innerHTML = `<div class="card" style="max-width:460px"><h3>Sign-in details</h3><p class="sub">The password is saved as a salted hash in this browser.</p>
+   <label class="field"><span>Current password</span><input class="input" type="password" id="sc"></label>
+   <label class="field"><span>Username</span><input class="input" id="su"></label>
+   <label class="field"><span>New password</span><input class="input" type="password" id="sn" placeholder="At least 6 characters"></label>
+   <label class="field"><span>Confirm</span><input class="input" type="password" id="sf"></label>
+   <button class="btn" id="ss" style="width:100%;margin-top:18px">Update sign-in</button>
+   <button class="btn ghost" id="reset" style="width:100%;margin-top:10px">Reset demo data</button></div>`;
+  account().then(a => $("#su").value = a.user);
+  $("#ss").onclick = async () => {
+    const a = await account();
+    if (await hash(a.salt + $("#sc").value) !== a.hash) return toast("The current password is wrong", false);
+    const u = $("#su").value.trim(); if (u.length < 3 || /\s/.test(u)) return toast("Usernames need 3+ characters and no spaces", false);
+    if ($("#sn").value.length < 6) return toast("Use at least 6 characters", false);
+    if ($("#sn").value !== $("#sf").value) return toast("The two passwords do not match", false);
+    const salt = Math.random().toString(36).slice(2); store.set("em.auth", { user: u, salt, hash: await hash(salt + $("#sn").value) });
+    $("#uname").textContent = u; $("#uav").textContent = u[0].toUpperCase(); toast("Sign-in details updated");
+    ["#sc", "#sn", "#sf"].forEach(s => $(s).value = "");
+  };
+  $("#reset").onclick = () => confirmBox("Reset demo data?", "All employees in this browser go back to the 12 sample records.", () => { emps = SEED.map(r => Object.fromEntries(KEYS.map((k, i) => [k, r[i]]))); save(); toast("Demo data restored"); });
+}
+</script>
+</body>
+</html>

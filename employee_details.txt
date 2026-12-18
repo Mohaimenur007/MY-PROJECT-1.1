@@ -1,1 +1,12 @@
-xc	cxz	23	323	cz	322	zc	BSc	cz	323	95066
+Ayesha Rahman	Abdur Rahman	14/03/1994	65000	House 12, Road 5, Dhanmondi, Dhaka	01712345678	ayesha.rahman@primeinvest.com	MBA	HR Manager	1994261234567	24518
+Tanvir Hasan	Mizanur Hasan	02/11/1996	52000	Flat 3B, Mirpur 10, Dhaka	01819876543	tanvir.hasan@primeinvest.com	BSc	Software Engineer	5512349876	31907
+Nusrat Jahan	Kamal Uddin	21/07/1998	48000	Uttara Sector 7, Dhaka	01911223344	nusrat.jahan@primeinvest.com	BSc	Data Analyst	1998261987654	40215
+Rafiul Islam	Shafiqul Islam	09/01/1990	85000	Gulshan 2, Dhaka	01555667788	rafiul.islam@primeinvest.com	MSc	Software Engineer	7712345678	18833
+Sadia Afrin	Abul Kalam	30/05/1997	42000	Mohammadpur, Dhaka	01688990011	sadia.afrin@primeinvest.com	BBA	Accountant	1997261456789	52740
+Mahmudul Hasan	Rafiqul Hasan	17/09/1992	58000	Bashundhara R/A, Dhaka	01733445566	mahmudul.hasan@primeinvest.com	BSc	Software Engineer	8823456789	60381
+Farhana Akter	Jalal Ahmed	11/12/1995	45000	Khilgaon, Dhaka	01822334455	farhana.akter@primeinvest.com	BA	Customer Support	1995261345678	71206
+Imran Chowdhury	Nurul Chowdhury	05/04/1988	95000	Banani, Dhaka	01944556677	imran.chowdhury@primeinvest.com	MBA	Operations Lead	6634567890	13579
+Sumaiya Islam	Aminul Islam	23/08/1999	40000	Shyamoli, Dhaka	01577889900	sumaiya.islam@primeinvest.com	BBA	Accountant	1999261567890	82064
+Arif Mahmud	Habibur Rahman	19/02/1993	55000	Malibagh, Dhaka	01699887766	arif.mahmud@primeinvest.com	BSc	Data Analyst	4456789012	90412
+Tasnim Ahmed	Faruk Ahmed	08/06/2000	38000	Banasree, Dhaka	01755443322	tasnim.ahmed@primeinvest.com	HSC	Customer Support	2000261678901	27651
+Kamrul Hasan	Anwar Hossain	27/10/1991	62000	Wari, Dhaka	01866554433	kamrul.hasan@primeinvest.com	MSc	Software Engineer	3367890123	35920

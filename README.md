@@ -2,17 +2,20 @@
 
 # Employee Management System
 
-**A Java Swing desktop app for keeping employee records**
+**A Java Swing desktop app for staff records, plus a 3D web version you can try in the browser**
 
 ![Java](https://img.shields.io/badge/Java-8%2B-ED8B00?logo=openjdk&logoColor=white)
 ![Swing](https://img.shields.io/badge/GUI-Java_Swing-5382A1)
+![Web](https://img.shields.io/badge/Web-HTML_·_CSS_·_JS-F7DF1E?logo=javascript&logoColor=black)
 ![Storage](https://img.shields.io/badge/Storage-text_file-6c757d)
 
-[Features](#features) · [Screenshots](#screenshots) · [Run it](#run-it) · [How it works](#how-it-works)
+[**▶ Try the web version**](https://mohaimenur007.github.io/MY-PROJECT-1.1/) · [Features](#features) · [Screenshots](#screenshots) · [Run it](#run-the-desktop-app) · [How it works](#how-it-works)
 
 <br>
 
-<img src="screenshots/view-employees.png" alt="View Employee screen: a table of employees with name, father's name, date of birth, salary, address, phone, email, education, designation, NID number and employee ID" width="100%">
+<img src="screenshots/how-it-works.gif" alt="3D isometric animation of an HR office: the admin signs in, a new employee is added after a validation error is fixed, the 3D dashboard updates, a salary is edited in place, and the employee is removed" width="100%">
+
+<sub>How it works: sign in → add (with validation) → 3D dashboard → edit in place → remove</sub>
 
 </div>
 
@@ -20,37 +23,67 @@
 
 ## About
 
-Many small offices still keep staff details on paper or in scattered spreadsheets. This desktop app gives them one place to add, look up, update and remove employee records through a simple window-based interface.
+Many small offices still keep staff details on paper or in scattered spreadsheets. This app gives them one place to add, look up, edit and remove employee records.
 
-It was built in **Java with Swing** to practise object-oriented design, event handling, GUI layout and file handling.
+It comes in two versions:
+
+- **Desktop app** in Java Swing. Every screen is custom-painted, with smooth animations, 3D charts and a dark theme.
+- **Web version** in plain HTML, CSS and JavaScript, with 3D animations. It runs in any browser and saves its data in that browser. [Open it here.](https://mohaimenur007.github.io/MY-PROJECT-1.1/)
 
 ---
 
 ## Features
 
-- **Sign-in screen** before the main menu
-- **Add employees** with name, father's name, date of birth, salary, address, phone, email, education, designation and NID number. Each new employee gets a random employee ID.
-- **View all employees** in a table, and **search by employee ID**
-- **Update** an employee's details from the View screen
-- **Remove** an employee by choosing their ID
-- **Input checks** on the sign-in and update screens, with a message when details are wrong
-- **Splash screen** when the app starts
+**Sign in**
+- Animated sign-in screen over rotating 3D cubes, with a loading splash
+- The password is stored as a salted hash, and the card shakes on a wrong password
+- Change the username and password from **Settings**
+
+**Dashboard**
+- Count-up cards: number of employees, monthly payroll, average salary and job titles
+- **Isometric 3D bar chart** of headcount by job title, with bars that grow in and lift on hover
+- Animated donut chart of education levels, and a list of the latest employees
+- Web version only: a **3D team carousel** you can drag to spin
+
+**Employees**
+- Table with avatars, ID badges and salaries, plus live search by any field
+- Edit or remove from the table (double-click a row to edit); removing asks for confirmation first
+- Smooth slide and fade transitions between pages, and toast messages for each action
+
+**Add and edit form**
+- Every field is checked before saving, with the problem shown under the field:
+  - date of birth must be a real date, and the employee must be at least 16
+  - phone must be 11 digits starting with `01`
+  - email must be valid
+  - NID must be 10, 13 or 17 digits
+  - salary must be a positive number
+- Every new employee gets a **unique** 5-digit ID
 
 ---
 
 ## Screenshots
 
-| Main menu | Add an employee |
-|:---:|:---:|
-| <img src="screenshots/menu.png" alt="Main menu with Add Employee, View Employee and Remove Employee buttons" width="100%"> | <img src="screenshots/add-employee.png" alt="Add Employee Detail form" width="100%"> |
-| **View and search** | **Remove an employee** |
-| <img src="screenshots/view-employees.png" alt="Employee table with search by ID" width="100%"> | <img src="screenshots/remove-employee.png" alt="Remove Employee screen with an employee ID list" width="100%"> |
+### Desktop app (Java Swing)
 
-The screenshots show sample data. Some screens also show pictures from an `Icons/` folder, which is not included in this repository, so those areas are blank in the screenshots.
+| Sign in | Dashboard |
+|:---:|:---:|
+| <img src="screenshots/desktop-login.png" alt="Desktop sign-in screen with a glass card over rotating 3D cubes" width="100%"> | <img src="screenshots/desktop-dashboard.png" alt="Desktop dashboard with KPI cards, an isometric 3D bar chart and an education donut" width="100%"> |
+| **Employees** | **Add or edit** |
+| <img src="screenshots/desktop-employees.png" alt="Desktop employee table with avatars, ID badges and search" width="100%"> | <img src="screenshots/desktop-form.png" alt="Desktop employee form with inline validation messages" width="100%"> |
+
+### Web version
+
+| Sign in | Dashboard |
+|:---:|:---:|
+| <img src="screenshots/web-login.jpg" alt="Web sign-in screen over animated 3D cubes" width="100%"> | <img src="screenshots/web-dashboard.jpg" alt="Web dashboard with 3D tilt cards, isometric chart, donut and 3D team carousel" width="100%"> |
+| **Employees** | **Add or edit** |
+| <img src="screenshots/web-employees.jpg" alt="Web employee table with search" width="100%"> | <img src="screenshots/web-form.jpg" alt="Web employee form with validation" width="100%"> |
+
+All names and numbers in the screenshots are sample data.
 
 ---
 
-## Run it
+## Run the desktop app
 
 You need the **Java Development Kit (JDK) 8 or later**.
 
@@ -63,38 +96,44 @@ java Start
 
 You can also open the folder in Eclipse, IntelliJ IDEA or NetBeans and run `Start.java`.
 
-**Sign in with:**
+**First sign-in:**
 
 | Username | Password |
 |---|---|
 | `java` | `1234` |
 
-Records are saved in `employee_details.txt` in the folder you run the app from. The file is created automatically when you add the first employee.
+Change these in **Settings** after you sign in. The new sign-in is saved in `users.properties` as a salted hash.
+
+Records are kept in `employee_details.txt` in the folder you run the app from. The repository includes 12 sample employees.
+
+## Use the web version
+
+Open **[mohaimenur007.github.io/MY-PROJECT-1.1](https://mohaimenur007.github.io/MY-PROJECT-1.1/)** and sign in with `java` / `1234`. It needs no installation.
+
+The web version keeps its data in your browser only. You can reset it to the sample data in **Settings**. To run it offline, open `docs/index.html`.
 
 ---
 
 ## How it works
 
-### Screens
-
-```
-Start ─► Splash ─► FrameIntro (sign in) ─► SecondFrame (main menu)
-                                              ├─► AddEmployee
-                                              ├─► ViewEmployee ─► UpdateEmployee
-                                              └─► RemoveEmployee
-```
+### Files
 
 | File | Purpose |
 |---|---|
-| `Start.java` | Entry point: opens the splash screen |
-| `Splash.java` | Splash screen shown at start-up |
-| `FrameIntro.java` | Sign-in screen |
-| `SecondFrame.java` | Main menu |
-| `AddEmployee.java` | Form for a new employee |
-| `Information.java` | Holds an employee's details and writes them to the file |
-| `ViewEmployee.java` | Table of all employees, search by ID |
-| `UpdateEmployee.java` | Edit form for the selected employee |
-| `RemoveEmployee.java` | Delete an employee by ID |
+| `Start.java` | Entry point: sets up the look and opens the sign-in screen |
+| `LoginFrame.java` | Splash, sign-in card and the 3D cube logo |
+| `MainFrame.java` | Window with the sidebar, page transitions and toast messages |
+| `DashboardView.java` | KPI cards, 3D bar chart, education donut, recent employees |
+| `EmployeesView.java` | Searchable employee table with edit and remove |
+| `EmployeeForm.java` | Add and edit form with field checks |
+| `SettingsView.java` | Change the username and password |
+| `Employee.java` | One employee record |
+| `EmployeeStore.java` | Loads, saves, adds, updates and removes records; creates unique IDs; checks the fields |
+| `Auth.java` | Checks the password against a salted SHA-256 hash |
+| `Theme.java` | Colours, fonts, animation helpers, buttons, fields and icons drawn in code |
+| `Scene3D.java` | Animated 3D background: rotating cubes over a moving grid |
+| `IsoBarChart.java` | Isometric 3D bar chart |
+| `docs/index.html` | The web version: one file with no libraries |
 
 ### Data format
 
@@ -104,34 +143,36 @@ Each employee is one line in `employee_details.txt`, with the fields separated b
 Name  Father's name  Date of birth  Salary  Address  Phone  Email  Education  Designation  NID  Employee ID
 ```
 
-Removing an employee rewrites the file without that line.
+Saving rewrites the whole file through a temporary file, so a crash during a save can't leave it half-written.
 
 ---
 
-## Known limitations
+## Fixed in this version
 
-- **Updating adds a new line.** The edited record is added to the end of the file and the old line stays, so the employee can appear twice after an update.
-- **Number fields:** salary, phone and NID are stored as whole numbers. Letters in these fields on the Add form stop the save without a message, phone numbers lose their leading 0, and NID numbers longer than 10 digits don't fit.
-- **Fixed sign-in:** the username and password are written in the code.
-- **Missing images:** the `Icons/` folder used by some screens is not in the repository.
-- **Random IDs** are not checked against existing ones, so two employees could rarely get the same ID.
+| Before | Now |
+|---|---|
+| Updating an employee added a second line, so they appeared twice | The old line is replaced, and duplicates left by older versions are merged when the file loads |
+| Letters in salary, phone or NID stopped the save with no message; phone numbers lost their leading 0; long NIDs didn't fit | These fields are stored as text and checked, with a clear message under the field |
+| The username and password were written in the code | They are stored as a salted hash and can be changed in Settings |
+| Some screens needed an `Icons/` folder that wasn't in the repository | Every icon is drawn in code, so no image files are needed |
+| Random IDs could repeat | Each new ID is checked against existing ones |
+| Compiled `.class` files were in the repository | They are ignored by `.gitignore` |
 
-## Ideas for improvement
+## Ideas for next steps
 
-- Replace the line when updating, instead of adding a new one
-- Keep phone and NID numbers as text, and show a message for invalid input
-- Store accounts with hashed passwords instead of fixed values
 - Move records to a database such as MySQL or SQLite
-- Add sorting and export to CSV
+- Export the table to CSV or PDF
+- Add departments, leave and attendance
 
 ---
 
 ## What I learned
 
-- Building multi-window desktop apps with Java Swing
-- Event-driven programming with action listeners
-- Reading and writing structured data with Java file handling
-- CRUD (create, read, update, delete) operations
+- Designing custom Swing components with Java 2D, and animating them with timers and easing
+- Drawing 3D shapes with projection and isometric maths
+- Event-driven programming, CRUD (create, read, update, delete) operations and safe file handling
+- Checking user input and storing passwords as salted hashes
+- Turning a desktop app into a browser app with HTML, CSS and JavaScript
 
 ## Author
 
