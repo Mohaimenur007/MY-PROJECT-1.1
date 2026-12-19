@@ -28,7 +28,7 @@ Many small offices still keep staff details on paper or in scattered spreadsheet
 It comes in two versions:
 
 - **Desktop app** in Java Swing. Every screen is custom-painted, with smooth animations, 3D charts and a dark theme.
-- **Web version** in plain HTML, CSS and JavaScript, with a clean light design and motion. It opens with a landing page: a 3D deck of employee records that follows your mouse, and a scroll-driven walk-through of adding, finding, editing and removing staff. It runs in any browser and saves its data in that browser. [Open it here.](https://mohaimenur007.github.io/MY-PROJECT-1.1/)
+- **Web version** in plain HTML, CSS and JavaScript, with a light design and motion. It opens with a landing page: a sky-blue hero with a 3D deck of employee records that follows your mouse, a moving row of cards, number cards that count up, and a scroll-driven walk-through of adding, finding, editing and removing staff. It runs in any browser and saves its data in that browser. [Open it here.](https://mohaimenur007.github.io/MY-PROJECT-1.1/)
 
 ---
 
@@ -75,7 +75,7 @@ It comes in two versions:
 
 | Landing page | Dashboard |
 |:---:|:---:|
-| <img src="screenshots/web-home.jpg" alt="Web landing page with a 3D deck of employee record cards" width="100%"> | <img src="screenshots/web-dashboard.jpg" alt="Web dashboard with headcount, payroll, job titles and education" width="100%"> |
+| <img src="screenshots/web-home.jpg" alt="Web landing page: sky-blue hero with a 3D deck of employee records and a row of floating cards" width="100%"> | <img src="screenshots/web-dashboard.jpg" alt="Web dashboard with headcount, payroll, job titles and education" width="100%"> |
 | **Employees** | **Add or edit** |
 | <img src="screenshots/web-employees.jpg" alt="Web employee table with search" width="100%"> | <img src="screenshots/web-form.jpg" alt="Web employee form with validation" width="100%"> |
 
