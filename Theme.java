@@ -8,26 +8,52 @@ import javax.swing.border.*;
 public final class Theme {
     private Theme() {}
 
-    // ---- palette -------------------------------------------------------
-    public static final Color BG        = new Color(9, 12, 28);
-    public static final Color PANEL     = new Color(14, 18, 40);
-    public static final Color CARD      = new Color(21, 26, 54);
-    public static final Color CARD_HI   = new Color(28, 34, 68);
-    public static final Color SIDEBAR   = new Color(11, 14, 32);
-    public static final Color BORDER    = new Color(42, 50, 92);
-    public static final Color ACCENT    = new Color(80, 140, 255);
-    public static final Color ACCENT2   = new Color(140, 92, 255);
-    public static final Color CYAN      = new Color(34, 211, 238);
-    public static final Color GREEN     = new Color(52, 211, 153);
-    public static final Color AMBER     = new Color(251, 191, 36);
-    public static final Color RED       = new Color(248, 90, 100);
-    public static final Color TEXT      = new Color(232, 236, 255);
-    public static final Color TEXT2     = new Color(150, 160, 198);
-    public static final Color MUTED     = new Color(92, 102, 142);
-    public static final Color[] SERIES  = { ACCENT, ACCENT2, CYAN, GREEN, AMBER, RED, new Color(244, 114, 182), new Color(163, 230, 53) };
+    // ---- palette: light surfaces, one blue accent, lime for highlights ----
+    public static final Color BG        = new Color(255, 255, 255);
+    public static final Color PANEL     = new Color(255, 255, 255);
+    public static final Color CARD      = new Color(255, 255, 255);
+    public static final Color CARD_HI   = new Color(255, 255, 255);
+    public static final Color SIDEBAR   = new Color(250, 250, 250);
+    public static final Color GREY      = new Color(244, 244, 245);
+    public static final Color BORDER    = new Color(228, 228, 231);
+    public static final Color BORDER2   = new Color(212, 212, 216);
+    public static final Color ACCENT    = new Color(37, 99, 235);
+    public static final Color ACCENT2   = new Color(61, 134, 230);
+    public static final Color SOFT      = new Color(239, 246, 255);
+    public static final Color ACCENT_INK= new Color(30, 64, 175);
+    public static final Color CYAN      = new Color(14, 165, 233);
+    public static final Color GREEN     = new Color(22, 163, 74);
+    public static final Color AMBER     = new Color(217, 119, 6);
+    public static final Color RED       = new Color(220, 38, 38);
+    public static final Color TEXT      = new Color(24, 24, 27);
+    public static final Color TEXT2     = new Color(82, 82, 91);
+    public static final Color MUTED     = new Color(161, 161, 170);
+    public static final Color INK       = new Color(24, 24, 27);
+    public static final Color LIME      = new Color(214, 244, 92);
+    public static final Color LIME_INK  = new Color(27, 33, 8);
+    public static final Color SKY_A     = new Color(21, 80, 200);
+    public static final Color SKY_B     = new Color(61, 134, 230);
+    public static final Color SKY_C     = new Color(156, 205, 244);
+    public static final Color[] SERIES  = { new Color(29, 78, 216), new Color(37, 99, 235), new Color(59, 130, 246), new Color(96, 165, 250),
+                                            new Color(147, 197, 253), new Color(14, 165, 233), new Color(56, 189, 248), new Color(125, 211, 252) };
+    /** Soft avatar colours: background and text. */
+    private static final Color[][] TINTS = { { new Color(224, 231, 255), new Color(55, 48, 163) }, { new Color(207, 250, 254), new Color(21, 94, 117) },
+        { new Color(220, 252, 231), new Color(22, 101, 52) }, { new Color(255, 237, 213), new Color(154, 52, 18) }, { new Color(252, 231, 243), new Color(157, 23, 77) },
+        { new Color(237, 233, 254), new Color(91, 33, 182) }, { new Color(254, 243, 199), new Color(146, 64, 14) }, { new Color(226, 232, 240), new Color(51, 65, 85) } };
+    public static void avatar(Graphics2D g2, float x, float y, float d, String id, String name) {
+        Color[] c = TINTS[Math.abs(id.hashCode()) % TINTS.length];
+        g2.setColor(c[0]); g2.fill(new Ellipse2D.Float(x, y, d, d));
+        g2.setFont(font(Font.BOLD, d * 0.36f)); g2.setColor(c[1]);
+        String ini = DashboardView.RecentList.initials(name); FontMetrics fm = g2.getFontMetrics();
+        g2.drawString(ini, x + (d - fm.stringWidth(ini)) / 2f, y + (d + fm.getAscent() - fm.getDescent()) / 2f);
+    }
+    /** Soft drop shadow under a rounded box. */
+    public static void shadow(Graphics2D g2, float x, float y, float w, float h, float r, int strength) {
+        for (int i = 1; i <= 6; i++) { g2.setColor(new Color(24, 24, 27, Math.max(1, strength - i))); g2.fill(new RoundRectangle2D.Float(x - i * .5f, y + i * .8f, w + i, h + i * .6f, r + i, r + i)); }
+    }
 
     // ---- fonts ---------------------------------------------------------
-    private static final String FAMILY = pickFamily("Segoe UI", "Inter", "Helvetica Neue", "Arial", "Dialog");
+    private static final String FAMILY = pickFamily("Inter", "Segoe UI", "Helvetica Neue", "Arial", "Dialog");
     private static String pickFamily(String... names) {
         java.util.Set<String> have = new java.util.HashSet<String>(java.util.Arrays.asList(
             GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames()));
@@ -77,7 +103,7 @@ public final class Theme {
         public Card(LayoutManager lm) { this(lm, 18); }
         @Override protected void paintComponent(Graphics g) {
             Graphics2D g2 = smooth(g);
-            g2.setPaint(new GradientPaint(0, 0, CARD_HI, 0, getHeight(), CARD));
+            g2.setColor(CARD);
             g2.fill(new RoundRectangle2D.Float(0, 0, getWidth() - 1, getHeight() - 1, radius, radius));
             g2.setColor(BORDER);
             g2.draw(new RoundRectangle2D.Float(0.5f, 0.5f, getWidth() - 2, getHeight() - 2, radius, radius));
@@ -111,20 +137,17 @@ public final class Theme {
         @Override protected void paintComponent(Graphics g) {
             Graphics2D g2 = smooth(g);
             int w = getWidth(), h = getHeight(); float lift = hover * 2f - pressT;
-            g2.translate(0, -lift + 2);
+            g2.translate(0, -lift * 0.5f + 1);
+            float r = 12;
             if (!ghost) {
-                for (int i = 6; i >= 1; i--) { // soft glow that grows on hover
-                    g2.setColor(alpha(base, Math.round(10 * hover)));
-                    g2.fill(new RoundRectangle2D.Float(-i + 2, -i + 4, w + 2 * i - 4, h + 2 * i - 8, 16 + i, 16 + i));
-                }
-                Color top = mix(base, Color.WHITE, 0.12f + 0.1f * hover), bot = mix(base, ACCENT2, 0.35f);
-                g2.setPaint(new GradientPaint(0, 0, top, w, h, bot));
-                g2.fill(new RoundRectangle2D.Float(2, 2, w - 4, h - 6, 14, 14));
+                if (isEnabled()) shadow(g2, 2, 2, w - 4, h - 6, r, 4 + Math.round(4 * hover));
+                g2.setColor(isEnabled() ? mix(base, Color.BLACK, 0.12f * hover + 0.1f * pressT) : mix(base, Color.WHITE, 0.55f));
+                g2.fill(new RoundRectangle2D.Float(2, 2, w - 4, h - 6, r, r));
             } else {
-                g2.setColor(alpha(base, Math.round(30 + 50 * hover)));
-                g2.fill(new RoundRectangle2D.Float(2, 2, w - 4, h - 6, 14, 14));
-                g2.setColor(alpha(base, 140));
-                g2.draw(new RoundRectangle2D.Float(2.5f, 2.5f, w - 5, h - 7, 14, 14));
+                g2.setColor(Color.WHITE); g2.fill(new RoundRectangle2D.Float(2, 2, w - 4, h - 6, r, r));
+                g2.setColor(alpha(base, Math.round(20 * hover))); g2.fill(new RoundRectangle2D.Float(2, 2, w - 4, h - 6, r, r));
+                g2.setColor(mix(BORDER2, base, 0.25f + 0.35f * hover));
+                g2.draw(new RoundRectangle2D.Float(2.5f, 2.5f, w - 5, h - 7, r, r));
             }
             g2.setFont(getFont()); g2.setColor(isEnabled() ? fg : MUTED);
             FontMetrics fm = g2.getFontMetrics();
@@ -137,8 +160,8 @@ public final class Theme {
     public static class Field extends JTextField {
         private final String hint; private float focus = 0f; private Timer anim; private boolean error;
         public Field(String hint) {
-            this.hint = hint; setOpaque(false); setFont(BODY); setForeground(TEXT); setCaretColor(CYAN);
-            setBorder(new EmptyBorder(10, 14, 10, 14)); setSelectionColor(alpha(ACCENT, 120));
+            this.hint = hint; setOpaque(false); setFont(BODY); setForeground(TEXT); setCaretColor(ACCENT);
+            setBorder(new EmptyBorder(10, 14, 10, 14)); setSelectionColor(alpha(ACCENT, 60)); setSelectedTextColor(TEXT);
             addFocusListener(new FocusAdapter() {
                 public void focusGained(FocusEvent e) { tween(1f); }
                 public void focusLost(FocusEvent e) { tween(0f); }
@@ -149,16 +172,7 @@ public final class Theme {
         @Override public Dimension getPreferredSize() { Dimension d = super.getPreferredSize(); return new Dimension(d.width, 42); }
         @Override protected void paintComponent(Graphics g) {
             Graphics2D g2 = smooth(g);
-            g2.setColor(new Color(10, 13, 30));
-            g2.fill(new RoundRectangle2D.Float(0, 0, getWidth() - 1, getHeight() - 1, 12, 12));
-            Color line = error ? RED : mix(BORDER, ACCENT, focus);
-            g2.setColor(line); g2.setStroke(new BasicStroke(1.2f + focus * 0.6f));
-            g2.draw(new RoundRectangle2D.Float(0.5f, 0.5f, getWidth() - 2, getHeight() - 2, 12, 12));
-            if (focus > 0.01f && !error) { // glowing bar that grows from the centre
-                float bw = (getWidth() - 24) * focus;
-                g2.setPaint(new GradientPaint(0, 0, CYAN, getWidth(), 0, ACCENT2));
-                g2.fill(new RoundRectangle2D.Float((getWidth() - bw) / 2f, getHeight() - 3, bw, 2.2f, 2, 2));
-            }
+            paintBox(g2, getWidth(), getHeight(), focus, error);
             g2.dispose();
             super.paintComponent(g);
             if (getText().isEmpty() && !isFocusOwner()) {
@@ -170,21 +184,27 @@ public final class Theme {
         }
     }
     public static class PassField extends JPasswordField {
-        public PassField(String hint) { setOpaque(false); setFont(BODY); setForeground(TEXT); setCaretColor(CYAN); setBorder(new EmptyBorder(10, 14, 10, 14)); this.hint = hint; }
+        public PassField(String hint) { setOpaque(false); setFont(BODY); setForeground(TEXT); setCaretColor(ACCENT); setSelectionColor(alpha(ACCENT, 60)); setBorder(new EmptyBorder(10, 14, 10, 14)); this.hint = hint; }
         private final String hint; private boolean error;
         public void setError(boolean e) { error = e; repaint(); }
         @Override public Dimension getPreferredSize() { Dimension d = super.getPreferredSize(); return new Dimension(d.width, 42); }
         @Override protected void paintComponent(Graphics g) {
             Graphics2D g2 = smooth(g);
-            g2.setColor(new Color(10, 13, 30)); g2.fill(new RoundRectangle2D.Float(0, 0, getWidth() - 1, getHeight() - 1, 12, 12));
-            g2.setColor(error ? RED : isFocusOwner() ? ACCENT : BORDER); g2.setStroke(new BasicStroke(1.3f));
-            g2.draw(new RoundRectangle2D.Float(0.5f, 0.5f, getWidth() - 2, getHeight() - 2, 12, 12));
+            paintBox(g2, getWidth(), getHeight(), isFocusOwner() ? 1f : 0f, error);
             g2.dispose(); super.paintComponent(g);
             if (getPassword().length == 0 && !isFocusOwner()) {
                 Graphics2D g3 = smooth(g); g3.setFont(BODY); g3.setColor(MUTED); FontMetrics fm = g3.getFontMetrics();
                 g3.drawString(hint, getInsets().left, (getHeight() + fm.getAscent() - fm.getDescent()) / 2); g3.dispose();
             }
         }
+    }
+
+    /** White input box with a grey border, a blue ring when focused and a red one on error. */
+    static void paintBox(Graphics2D g2, int w, int h, float focus, boolean error) {
+        RoundRectangle2D box = new RoundRectangle2D.Float(2, 2, w - 5, h - 5, 10, 10);
+        if (error || focus > 0.01f) { g2.setColor(error ? alpha(RED, 30) : alpha(ACCENT, Math.round(45 * focus))); g2.setStroke(new BasicStroke(4f)); g2.draw(box); }
+        g2.setColor(Color.WHITE); g2.fill(box);
+        g2.setColor(error ? RED : mix(BORDER2, ACCENT, focus)); g2.setStroke(new BasicStroke(1.2f)); g2.draw(box);
     }
 
     // ---- simple label helpers ---------------------------------------------

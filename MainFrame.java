@@ -31,8 +31,6 @@ public class MainFrame extends JFrame {
             @Override protected void paintComponent(Graphics g) {
                 Graphics2D g2 = Theme.smooth(g);
                 g2.setColor(Theme.BG); g2.fillRect(0, 0, getWidth(), getHeight());
-                Scene3D.paintGlow(g2, getWidth() * 0.9, 0, 420, Theme.alpha(Theme.ACCENT2, 40));
-                Scene3D.paintGlow(g2, getWidth() * 0.35, getHeight(), 380, Theme.alpha(Theme.ACCENT, 26));
                 g2.dispose();
             }
         };
@@ -127,21 +125,21 @@ public class MainFrame extends JFrame {
             g2.setColor(Theme.SIDEBAR); g2.fillRect(0, 0, getWidth(), getHeight());
             g2.setColor(Theme.BORDER); g2.drawLine(getWidth() - 1, 0, getWidth() - 1, getHeight());
             double s = System.currentTimeMillis() / 1000.0;
-            Scene3D.paintGlow(g2, 42, 52, 30, Theme.alpha(Theme.ACCENT, 80));
-            Scene3D.drawCube(g2, 42, 52, 12, s * 0.8, s * 1.1, Theme.CYAN, 1f);
+            g2.setColor(Theme.LIME); g2.fill(new RoundRectangle2D.Float(22, 32, 40, 40, 12, 12));
+            Scene3D.drawCube(g2, 42, 52, 9, s * 0.8, s * 1.1, Theme.LIME_INK, 1f);
             g2.setFont(Theme.H3); g2.setColor(Theme.TEXT); g2.drawString("Employee", 68, 48);
             g2.setFont(Theme.SMALL); g2.setColor(Theme.TEXT2); g2.drawString("Management", 68, 64);
             g2.setFont(Theme.LABEL); g2.setColor(Theme.MUTED); g2.drawString("MENU", 24, 108);
             // sliding selection pill
-            g2.setPaint(new GradientPaint(16, 0, Theme.alpha(Theme.ACCENT, 70), getWidth() - 16, 0, Theme.alpha(Theme.ACCENT2, 30)));
-            g2.fill(new RoundRectangle2D.Float(14, pillY, getWidth() - 28, 44, 14, 14));
-            g2.setColor(Theme.CYAN); g2.fill(new RoundRectangle2D.Float(14, pillY + 12, 3.5f, 20, 3, 3));
+            Theme.shadow(g2, 14, pillY, getWidth() - 28, 44, 12, 5);
+            g2.setColor(Color.WHITE); g2.fill(new RoundRectangle2D.Float(14, pillY, getWidth() - 28, 44, 12, 12));
+            g2.setColor(Theme.BORDER); g2.draw(new RoundRectangle2D.Float(14.5f, pillY + 0.5f, getWidth() - 29, 43, 12, 12));
             for (int i = 0; i < 5; i++) {
                 String[] it = i < 4 ? items[i] : new String[] { "logout", "Sign out" };
                 int y = rowY(i);
-                if (hoverGlow[i] > 0.01f && i != selected) { g2.setColor(Theme.alpha(Color.WHITE, Math.round(14 * hoverGlow[i]))); g2.fill(new RoundRectangle2D.Float(14, y, getWidth() - 28, 44, 14, 14)); }
+                if (hoverGlow[i] > 0.01f && i != selected) { g2.setColor(Theme.alpha(Theme.TEXT, Math.round(9 * hoverGlow[i]))); g2.fill(new RoundRectangle2D.Float(14, y, getWidth() - 28, 44, 14, 14)); }
                 Color c = i == selected ? Theme.TEXT : Theme.mix(Theme.TEXT2, Theme.TEXT, hoverGlow[i]);
-                Theme.icon(g2, it[0], 30 + hoverGlow[i] * 3, y + 12, 20, i == 4 ? Theme.mix(Theme.TEXT2, Theme.RED, hoverGlow[i]) : c);
+                Theme.icon(g2, it[0], 30 + hoverGlow[i] * 3, y + 12, 20, i == 4 ? Theme.mix(Theme.TEXT2, Theme.RED, hoverGlow[i]) : i == selected ? Theme.ACCENT : c);
                 g2.setFont(i == selected ? Theme.H3 : Theme.font(Font.PLAIN, 14f)); g2.setColor(c);
                 g2.drawString(it[1], 62 + hoverGlow[i] * 3, y + 27);
             }
@@ -162,8 +160,8 @@ public class MainFrame extends JFrame {
             Graphics2D g2 = Theme.smooth(g);
             g2.setColor(Theme.CARD); g2.fill(new RoundRectangle2D.Float(0, 2, getWidth() - 1, 42, 22, 22));
             g2.setColor(Theme.BORDER); g2.draw(new RoundRectangle2D.Float(0.5f, 2.5f, getWidth() - 2, 41, 22, 22));
-            g2.setPaint(new GradientPaint(6, 6, Theme.ACCENT, 38, 38, Theme.ACCENT2)); g2.fill(new Ellipse2D.Float(6, 7, 32, 32));
-            String u = auth.username(); g2.setFont(Theme.H3); g2.setColor(Color.WHITE);
+            g2.setColor(Theme.SOFT); g2.fill(new Ellipse2D.Float(6, 7, 32, 32));
+            String u = auth.username(); g2.setFont(Theme.H3); g2.setColor(Theme.ACCENT_INK);
             g2.drawString(u.substring(0, 1).toUpperCase(), 17, 28);
             g2.setColor(Theme.TEXT); g2.drawString(u, 48, 22);
             g2.setFont(Theme.SMALL); g2.setColor(Theme.GREEN); g2.drawString("● Admin", 48, 37);
@@ -187,15 +185,14 @@ public class MainFrame extends JFrame {
                 int x = (getWidth() - w) / 2 + 118;
                 g2.setComposite(AlphaComposite.SrcOver.derive(Math.max(0, a)));
                 g2.translate(0, Math.round((1 - in) * -20));
-                g2.setColor(new Color(0, 0, 0, 90)); g2.fill(new RoundRectangle2D.Float(x + 2, y + 6, w, h, 16, 16));
-                g2.setColor(new Color(24, 30, 62)); g2.fill(new RoundRectangle2D.Float(x, y, w, h, 16, 16));
-                Color c = ok ? Theme.GREEN : Theme.RED;
-                g2.setColor(Theme.alpha(c, 160)); g2.draw(new RoundRectangle2D.Float(x + 0.5f, y + 0.5f, w - 1, h - 1, 16, 16));
+                Theme.shadow(g2, x, y, w, h, 14, 12);
+                g2.setColor(Theme.INK); g2.fill(new RoundRectangle2D.Float(x, y, w, h, 14, 14));
+                Color c = ok ? new Color(74, 222, 128) : new Color(248, 113, 113);
                 Theme.icon(g2, ok ? "check" : "alert", x + 16, y + 15, 20, c);
-                g2.setColor(Theme.TEXT); g2.drawString(s, x + 48, y + 30);
+                g2.setColor(Color.WHITE); g2.drawString(s, x + 48, y + 30);
                 // shrinking time bar
                 float left = Math.max(0, 1 - age / 3.2f);
-                g2.setColor(Theme.alpha(c, 180)); g2.fill(new RoundRectangle2D.Float(x + 12, y + h - 5, (w - 24) * left, 2.5f, 2, 2));
+                g2.setColor(new Color(255, 255, 255, 90)); g2.fill(new RoundRectangle2D.Float(x + 12, y + h - 5, (w - 24) * left, 2.5f, 2, 2));
                 g2.translate(0, -Math.round((1 - in) * -20));
                 y += h + 10;
             }

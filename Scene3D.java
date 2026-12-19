@@ -5,7 +5,7 @@ import java.util.List;
 import javax.swing.*;
 import javax.swing.Timer;
 
-/** Animated 3D background: rotating glass cubes floating over a moving perspective grid. */
+/** Animated sky background: white glass cubes and soft clouds over a faint moving grid. */
 public class Scene3D extends JComponent {
     private static final double[][] V = { {-1,-1,-1},{1,-1,-1},{1,1,-1},{-1,1,-1},{-1,-1,1},{1,-1,1},{1,1,1},{-1,1,1} };
     private static final int[][] F = { {0,1,2,3},{4,5,6,7},{0,1,5,4},{2,3,7,6},{1,2,6,5},{0,3,7,4} };
@@ -29,33 +29,33 @@ public class Scene3D extends JComponent {
         Graphics2D g2 = Theme.smooth(g);
         int w = getWidth(), h = getHeight();
         double t = (System.currentTimeMillis() - start) / 1000.0;
-        g2.setPaint(new GradientPaint(0, 0, new Color(8, 10, 26), 0, h, new Color(20, 14, 48)));
+        g2.setPaint(new GradientPaint(0, 0, Theme.SKY_A, 0, h, Theme.SKY_B));
         g2.fillRect(0, 0, w, h);
-        // glow blobs
-        paintGlow(g2, w * 0.2, h * 0.3, w * 0.45, Theme.alpha(Theme.ACCENT, 60));
-        paintGlow(g2, w * 0.85, h * 0.7, w * 0.4, Theme.alpha(Theme.ACCENT2, 55));
+        // light from the top right, deeper blue bottom left, and slow drifting clouds
+        paintGlow(g2, w * 0.8, 0, w * 0.6, Theme.alpha(Theme.SKY_C, 210));
+        paintGlow(g2, w * 0.05, h, w * 0.5, new Color(15, 63, 166, 170));
+        paintGlow(g2, w * 0.72 + Math.sin(t * 0.15) * 50, h * 0.22, w * 0.3, new Color(255, 255, 255, 70));
+        paintGlow(g2, w * 0.28 + Math.cos(t * 0.12) * 40, h * 0.7, w * 0.26, new Color(255, 255, 255, 45));
         // perspective grid floor that scrolls towards the viewer
         double horizon = h * 0.58;
         g2.setStroke(new BasicStroke(1f));
         for (int i = -16; i <= 16; i++) {
-            g2.setColor(Theme.alpha(Theme.ACCENT, 40));
+            g2.setColor(new Color(255, 255, 255, 22));
             g2.draw(new Line2D.Double(w / 2.0 + i * 12, horizon, w / 2.0 + i * w * 0.18, h));
         }
         double scroll = (t * 0.35) % 1.0;
         for (int i = 0; i < 14; i++) {
             double k = (i + scroll) / 14.0, y = horizon + (h - horizon) * k * k;
-            g2.setColor(Theme.alpha(Theme.CYAN, (int) (10 + 60 * k)));
+            g2.setColor(new Color(255, 255, 255, (int) (6 + 34 * k)));
             g2.draw(new Line2D.Double(0, y, w, y));
         }
-        g2.setPaint(new GradientPaint(0, (float) horizon - 30, new Color(20, 14, 48, 0), 0, (float) horizon + 40, new Color(20, 14, 48, 255)));
-        g2.fillRect(0, (int) horizon - 30, w, 1); // horizon fade
         // cubes, far ones first
         List<double[]> order = new ArrayList<double[]>(Arrays.asList(cubes));
         Collections.sort(order, (a, b) -> Double.compare(a[5], b[5]));
         for (double[] c : order) {
             double cx = c[0] * w, cy = c[1] * h + Math.sin(t * 0.9 + c[3]) * 10;
             double s = c[2] * c[5] * (0.4 + 0.6 * Theme.easeOut(intro));
-            drawCube(g2, cx, cy, s, t * 0.5 + c[3], t * 0.7 + c[3] * 0.5, Theme.SERIES[(int) c[4]], (float) Math.min(1, c[5]));
+            drawCube(g2, cx, cy, s, t * 0.5 + c[3], t * 0.7 + c[3] * 0.5, Color.WHITE, (float) Math.min(1, c[5]));
         }
         g2.dispose();
     }

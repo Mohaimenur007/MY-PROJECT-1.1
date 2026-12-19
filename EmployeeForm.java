@@ -13,7 +13,7 @@ public class EmployeeForm extends JPanel implements MainFrame.Page {
     private final Map<String, Theme.Field> fields = new LinkedHashMap<String, Theme.Field>();
     private final Map<String, JLabel> errors = new HashMap<String, JLabel>();
     private final JComboBox<String> education = new JComboBox<String>(new String[] { "SSC", "HSC", "Diploma", "BSc", "BBA", "BA", "MSc", "MBA", "MA", "PhD" });
-    private final JLabel idLabel = Theme.label("", Theme.H2, Theme.CYAN);
+    private final JLabel idLabel = Theme.label("", Theme.H2, Theme.ACCENT);
     private final Theme.Card card;
     private Employee editing; private float shake = 0f;
 
@@ -76,20 +76,20 @@ public class EmployeeForm extends JPanel implements MainFrame.Page {
     }
 
     private static void styleCombo(JComboBox<String> cb) {
-        cb.setFont(Theme.BODY); cb.setForeground(Theme.TEXT); cb.setBackground(new Color(10, 13, 30)); cb.setPreferredSize(new Dimension(10, 42));
-        cb.setBorder(new LineBorder(Theme.BORDER, 1, true));
+        cb.setFont(Theme.BODY); cb.setForeground(Theme.TEXT); cb.setBackground(Color.WHITE); cb.setPreferredSize(new Dimension(10, 42));
+        cb.setBorder(new LineBorder(Theme.BORDER2, 1, true));
         cb.setUI(new BasicComboBoxUI() {
             protected JButton createArrowButton() {
                 JButton b = new JButton() { protected void paintComponent(Graphics g) { Graphics2D g2 = Theme.smooth(g); g2.setColor(Theme.TEXT2); g2.setStroke(new BasicStroke(1.8f)); int x = getWidth() / 2, y = getHeight() / 2; g2.drawLine(x - 5, y - 2, x, y + 3); g2.drawLine(x, y + 3, x + 5, y - 2); g2.dispose(); } };
                 b.setBorder(null); b.setContentAreaFilled(false); return b;
             }
-            public void paintCurrentValueBackground(Graphics g, Rectangle r, boolean f) { g.setColor(new Color(10, 13, 30)); g.fillRect(r.x, r.y, r.width, r.height); }
+            public void paintCurrentValueBackground(Graphics g, Rectangle r, boolean f) { g.setColor(Color.WHITE); g.fillRect(r.x, r.y, r.width, r.height); }
         });
         cb.setRenderer(new DefaultListCellRenderer() {
             public Component getListCellRendererComponent(JList<?> l, Object v, int i, boolean s, boolean f) {
                 JLabel lb = (JLabel) super.getListCellRendererComponent(l, v, i, s, f);
                 lb.setBorder(new EmptyBorder(8, 12, 8, 12)); lb.setFont(Theme.BODY);
-                lb.setBackground(s ? Theme.ACCENT : new Color(18, 22, 46)); lb.setForeground(Theme.TEXT); return lb;
+                lb.setBackground(s ? Theme.ACCENT : Color.WHITE); lb.setForeground(s ? Color.WHITE : Theme.TEXT); return lb;
             }
         });
     }

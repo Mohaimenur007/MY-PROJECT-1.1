@@ -54,7 +54,7 @@ public class IsoBarChart extends JComponent {
         Path2D floor = new Path2D.Double();
         floor.moveTo(baseX - 14, baseY + 6); floor.lineTo(baseX + n * slot * cos + 10, baseY + 6 - n * slot * sin);
         floor.lineTo(baseX + n * slot * cos + 10 + bar * cos, baseY + 6 - n * slot * sin + bar * sin); floor.lineTo(baseX - 14 + bar * cos, baseY + 6 + bar * sin); floor.closePath();
-        g2.setColor(Theme.alpha(Theme.ACCENT, 25)); g2.fill(floor); g2.setColor(Theme.alpha(Theme.ACCENT, 60)); g2.draw(floor);
+        g2.setColor(Theme.GREY); g2.fill(floor); g2.setColor(Theme.BORDER); g2.draw(floor);
         for (int i = 0; i < n; i++) {
             float local = Theme.easeOut((grow * (n + 2) - i) / 3f);
             double v = values.get(i), bh = Math.max(4, maxH * v / max) * local + lift[i] * 10;
@@ -65,9 +65,9 @@ public class IsoBarChart extends JComponent {
             Path2D right = new Path2D.Double(); right.moveTo(x + bar * cos, y + bar * sin); right.lineTo(x + 2 * bar * cos, y); right.lineTo(x + 2 * bar * cos, y - bh); right.lineTo(x + bar * cos, y + bar * sin - bh); right.closePath();
             Path2D top = new Path2D.Double(); top.moveTo(x, y - bh); top.lineTo(x + bar * cos, y + bar * sin - bh); top.lineTo(x + 2 * bar * cos, y - bh); top.lineTo(x + bar * cos, y - bar * sin - bh); top.closePath();
             float hl = lift[i];
-            g2.setPaint(new GradientPaint((float) x, (float) (y - bh), Theme.mix(c, Color.WHITE, 0.05f + 0.15f * hl), (float) x, (float) y, Theme.mix(c, Color.BLACK, 0.35f)));
+            g2.setPaint(new GradientPaint((float) x, (float) (y - bh), Theme.mix(c, Color.WHITE, 0.08f + 0.15f * hl), (float) x, (float) y, Theme.mix(c, Color.BLACK, 0.12f)));
             g2.fill(left);
-            g2.setPaint(new GradientPaint((float) x, (float) (y - bh), Theme.mix(c, Color.BLACK, 0.2f - 0.1f * hl), (float) x, (float) y, Theme.mix(c, Color.BLACK, 0.6f)));
+            g2.setPaint(new GradientPaint((float) x, (float) (y - bh), Theme.mix(c, Color.BLACK, 0.18f - 0.08f * hl), (float) x, (float) y, Theme.mix(c, Color.BLACK, 0.32f)));
             g2.fill(right);
             g2.setColor(Theme.mix(c, Color.WHITE, 0.35f + 0.2f * hl)); g2.fill(top);
             g2.setColor(Theme.alpha(Color.WHITE, 60)); g2.setStroke(new BasicStroke(1f)); g2.draw(top);
@@ -80,7 +80,7 @@ public class IsoBarChart extends JComponent {
             // legend row
             int lx = w - legendW + 6, ly = 24 + i * 26;
             g2.setComposite(AlphaComposite.SrcOver.derive(Math.max(0f, Math.min(1f, local))));
-            if (i == hover) { g2.setColor(Theme.alpha(Color.WHITE, 16)); g2.fill(new RoundRectangle2D.Float(lx - 6, ly - 15, legendW - 4, 23, 8, 8)); }
+            if (i == hover) { g2.setColor(Theme.SOFT); g2.fill(new RoundRectangle2D.Float(lx - 6, ly - 15, legendW - 4, 23, 8, 8)); }
             g2.setColor(c); g2.fill(new RoundRectangle2D.Float(lx, ly - 9, 10, 10, 3, 3));
             g2.setFont(i == hover ? Theme.LABEL : Theme.SMALL); g2.setColor(i == hover ? Theme.TEXT : Theme.TEXT2);
             String lab = labels.get(i); FontMetrics lf = g2.getFontMetrics();

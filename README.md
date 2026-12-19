@@ -27,7 +27,7 @@ Many small offices still keep staff details on paper or in scattered spreadsheet
 
 It comes in two versions:
 
-- **Desktop app** in Java Swing. Every screen is custom-painted, with smooth animations, 3D charts and a dark theme.
+- **Desktop app** in Java Swing. Every screen is custom-painted, with smooth animations, 3D charts and the same light blue-and-lime look as the web version.
 - **Web version** in plain HTML, CSS and JavaScript, with a light design and motion. It opens with a landing page: a sky-blue hero with a 3D deck of employee records that follows your mouse, a moving row of cards, number cards that count up, and a scroll-driven walk-through of adding, finding, editing and removing staff. It runs in any browser and saves its data in that browser. [Open it here.](https://mohaimenur007.github.io/MY-PROJECT-1.1/)
 
 ---
@@ -35,7 +35,7 @@ It comes in two versions:
 ## Features
 
 **Sign in**
-- Animated sign-in screen over rotating 3D cubes, with a loading splash
+- Animated sign-in screen over a sky-blue background with floating glass cubes, with a loading splash
 - The password is stored as a salted hash, and the card shakes on a wrong password
 - Change the username and password from **Settings**
 
@@ -63,21 +63,35 @@ It comes in two versions:
 
 ## Screenshots
 
+The desktop app and the web version share one look: white screens, one blue accent, and lime for highlights.
+
 ### Desktop app (Java Swing)
 
-| Sign in | Dashboard |
-|:---:|:---:|
-| <img src="screenshots/desktop-login.png" alt="Desktop sign-in screen with a glass card over rotating 3D cubes" width="100%"> | <img src="screenshots/desktop-dashboard.png" alt="Desktop dashboard with KPI cards, an isometric 3D bar chart and an education donut" width="100%"> |
-| **Employees** | **Add or edit** |
-| <img src="screenshots/desktop-employees.png" alt="Desktop employee table with avatars, ID badges and search" width="100%"> | <img src="screenshots/desktop-form.png" alt="Desktop employee form with inline validation messages" width="100%"> |
+<img src="screenshots/desktop-login.png" alt="Desktop sign-in: a white card over a sky-blue background with floating glass cubes" width="100%">
+<p align="center"><sub>Sign in, with a clear message when the password is wrong</sub></p>
+
+<img src="screenshots/desktop-dashboard.png" alt="Desktop dashboard with count-up cards, a 3D bar chart of job titles, an education donut and recent employees" width="100%">
+<p align="center"><sub>Dashboard: headcount, payroll, 3D chart by job title, education and the newest employees</sub></p>
+
+<img src="screenshots/desktop-employees.png" alt="Desktop employee table with avatars, ID badges, salaries and search" width="100%">
+<p align="center"><sub>Employees: search, select a row, then edit or delete</sub></p>
+
+<img src="screenshots/desktop-form.png" alt="Desktop add-employee form with a message under each field that needs fixing" width="100%">
+<p align="center"><sub>Add or edit: every field is checked before saving</sub></p>
 
 ### Web version
 
-| Landing page | Dashboard |
-|:---:|:---:|
-| <img src="screenshots/web-home.jpg" alt="Web landing page: sky-blue hero with a 3D deck of employee records and a row of floating cards" width="100%"> | <img src="screenshots/web-dashboard.jpg" alt="Web dashboard with headcount, payroll, job titles and education" width="100%"> |
-| **Employees** | **Add or edit** |
-| <img src="screenshots/web-employees.jpg" alt="Web employee table with search" width="100%"> | <img src="screenshots/web-form.jpg" alt="Web employee form with validation" width="100%"> |
+<img src="screenshots/web-home.jpg" alt="Web landing page: sky-blue hero with a 3D deck of employee records and a row of floating cards" width="100%">
+<p align="center"><sub>Landing page</sub></p>
+
+<img src="screenshots/web-dashboard.jpg" alt="Web dashboard with headcount, payroll, job titles and education" width="100%">
+<p align="center"><sub>Dashboard</sub></p>
+
+<img src="screenshots/web-employees.jpg" alt="Web employee table with search" width="100%">
+<p align="center"><sub>Employees</sub></p>
+
+<img src="screenshots/web-form.jpg" alt="Web employee form with validation" width="100%">
+<p align="center"><sub>Add or edit</sub></p>
 
 All names and numbers in the screenshots are sample data.
 
@@ -131,7 +145,7 @@ The web version keeps its data in your browser only. You can reset it to the sam
 | `EmployeeStore.java` | Loads, saves, adds, updates and removes records; creates unique IDs; checks the fields |
 | `Auth.java` | Checks the password against a salted SHA-256 hash |
 | `Theme.java` | Colours, fonts, animation helpers, buttons, fields and icons drawn in code |
-| `Scene3D.java` | Animated 3D background: rotating cubes over a moving grid |
+| `Scene3D.java` | Animated sky background with floating glass cubes |
 | `IsoBarChart.java` | Isometric 3D bar chart |
 | `docs/index.html` | The web version: one file with no libraries |
 

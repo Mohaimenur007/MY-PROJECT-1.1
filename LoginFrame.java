@@ -65,13 +65,13 @@ public class LoginFrame extends JFrame {
         float a = 1f - Theme.ease((splash - 0.8f) / 0.2f);
         g2.setComposite(AlphaComposite.SrcOver.derive(Math.max(0f, a)));
         double t = System.currentTimeMillis() / 1000.0;
-        Scene3D.drawCube(g2, w / 2.0, h / 2.0 - 50, 46, t * 1.3, t * 1.7, Theme.ACCENT, 1f);
-        g2.setFont(Theme.H1); g2.setColor(Theme.TEXT);
+        Scene3D.drawCube(g2, w / 2.0, h / 2.0 - 50, 46, t * 1.3, t * 1.7, Color.WHITE, 1f);
+        g2.setFont(Theme.H1); g2.setColor(Color.WHITE);
         String s = "Employee Management"; FontMetrics fm = g2.getFontMetrics();
         g2.drawString(s, (w - fm.stringWidth(s)) / 2, h / 2 + 50);
         int bw = 240, bx = (w - bw) / 2, by = h / 2 + 76;
-        g2.setColor(Theme.BORDER); g2.fill(new RoundRectangle2D.Float(bx, by, bw, 5, 5, 5));
-        g2.setPaint(new GradientPaint(bx, 0, Theme.CYAN, bx + bw, 0, Theme.ACCENT2));
+        g2.setColor(new Color(255, 255, 255, 60)); g2.fill(new RoundRectangle2D.Float(bx, by, bw, 5, 5, 5));
+        g2.setColor(Theme.LIME);
         g2.fill(new RoundRectangle2D.Float(bx, by, bw * Theme.ease(splash / 0.85f), 5, 5, 5));
         g2.dispose();
     }
@@ -93,7 +93,7 @@ public class LoginFrame extends JFrame {
         });
     }
 
-    /** Translucent card that can fade and slide as one piece. */
+    /** White card that can fade and slide as one piece. */
     static class GlassCard extends JPanel {
         float alpha = 0f, dx = 0f, dy = 40f;
         GlassCard() { setOpaque(false); }
@@ -105,11 +105,9 @@ public class LoginFrame extends JFrame {
         }
         @Override protected void paintComponent(Graphics g) {
             Graphics2D g2 = Theme.smooth(g);
-            for (int i = 14; i > 0; i -= 2) { g2.setColor(new Color(0, 0, 0, 6)); g2.fill(new RoundRectangle2D.Float(-i / 2f, i / 2f, getWidth() + i, getHeight() + i / 2f, 30, 30)); }
-            g2.setPaint(new GradientPaint(0, 0, new Color(30, 36, 76, 225), 0, getHeight(), new Color(16, 20, 46, 235)));
+            for (int i = 16; i > 0; i -= 2) { g2.setColor(new Color(8, 30, 90, 7)); g2.fill(new RoundRectangle2D.Float(-i / 2f, i * 0.9f, getWidth() + i, getHeight() + i / 3f, 30, 30)); }
+            g2.setColor(Color.WHITE);
             g2.fill(new RoundRectangle2D.Float(0, 0, getWidth() - 1, getHeight() - 1, 26, 26));
-            g2.setPaint(new GradientPaint(0, 0, Theme.alpha(Theme.CYAN, 140), getWidth(), getHeight(), Theme.alpha(Theme.ACCENT2, 90)));
-            g2.setStroke(new BasicStroke(1.3f)); g2.draw(new RoundRectangle2D.Float(0.6f, 0.6f, getWidth() - 2, getHeight() - 2, 26, 26));
             g2.dispose();
         }
     }
@@ -123,8 +121,8 @@ public class LoginFrame extends JFrame {
         @Override protected void paintComponent(Graphics g) {
             Graphics2D g2 = Theme.smooth(g);
             double s = System.currentTimeMillis() / 1000.0;
-            Scene3D.paintGlow(g2, 32, 32, 34, Theme.alpha(Theme.ACCENT, 90));
-            Scene3D.drawCube(g2, 32, 32, 17, s * 0.9, s * 1.3, Theme.CYAN, 1f);
+            g2.setColor(Theme.LIME); g2.fill(new RoundRectangle2D.Float(4, 4, 56, 56, 18, 18));
+            Scene3D.drawCube(g2, 32, 32, 13, s * 0.9, s * 1.3, Theme.LIME_INK, 1f);
             g2.dispose();
         }
     }

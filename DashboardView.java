@@ -11,8 +11,8 @@ import javax.swing.border.*;
 /** Overview page: count-up KPI cards, a 3D bar chart, an animated donut and the latest employees. */
 public class DashboardView extends JPanel implements MainFrame.Page {
     private final MainFrame app;
-    private final Kpi[] kpis = { new Kpi("people", "Employees", Theme.ACCENT), new Kpi("money", "Monthly payroll", Theme.GREEN),
-                                 new Kpi("chart", "Average salary", Theme.CYAN), new Kpi("cap", "Job titles", Theme.ACCENT2) };
+    private final Kpi[] kpis = { new Kpi("people", "Employees", Theme.ACCENT), new Kpi("money", "Monthly payroll", Theme.ACCENT),
+                                 new Kpi("chart", "Average salary", Theme.ACCENT), new Kpi("cap", "Job titles", Theme.ACCENT) };
     private final IsoBarChart bars = new IsoBarChart("");
     private final Donut donut = new Donut();
     private final RecentList recent = new RecentList();
@@ -83,9 +83,8 @@ public class DashboardView extends JPanel implements MainFrame.Page {
             Graphics2D g2 = Theme.smooth(g);
             g2.translate(0, -3 * hover);
             super.paintComponent(g2);
-            Scene3D.paintGlow(g2, getWidth() - 30, 26, 60 + 20 * hover, Theme.alpha(color, Math.round(45 + 40 * hover)));
-            g2.setColor(Theme.alpha(color, 50)); g2.fill(new RoundRectangle2D.Float(18, 18, 38, 38, 12, 12));
-            Theme.icon(g2, icon, 27, 27, 20, color);
+            g2.setColor(Theme.mix(Theme.SOFT, Theme.LIME, hover)); g2.fill(new RoundRectangle2D.Float(18, 18, 38, 38, 12, 12));
+            Theme.icon(g2, icon, 27, 27, 20, Theme.mix(color, Theme.LIME_INK, hover));
             g2.setFont(Theme.SMALL); g2.setColor(Theme.TEXT2); g2.drawString(name, 68, 33);
             g2.setFont(Theme.font(Font.BOLD, 24f)); g2.setColor(Theme.TEXT);
             g2.drawString(pre + NumberFormat.getIntegerInstance(Locale.US).format(Math.round(shown)) + post, 18, 90);
@@ -111,7 +110,7 @@ public class DashboardView extends JPanel implements MainFrame.Page {
             double start = 90;
             for (int i = 0; i < vals.size(); i++) {
                 double ext = -360 * vals.get(i) / total * sweep;
-                Color c = Theme.SERIES[(i + 2) % Theme.SERIES.length];
+                Color c = Theme.SERIES[i % Theme.SERIES.length];
                 float grow = i == hover ? 6 : 0;
                 g2.setColor(c); g2.setStroke(new BasicStroke(18 + grow, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND));
                 g2.draw(new Arc2D.Double(x + 10, y + 10, d - 20, d - 20, start, ext + (ext < -2 ? 1.5 : 0), Arc2D.OPEN));
@@ -123,7 +122,7 @@ public class DashboardView extends JPanel implements MainFrame.Page {
             g2.setFont(Theme.SMALL); g2.setColor(Theme.TEXT2); fm = g2.getFontMetrics();
             g2.drawString("people", x + (d - fm.stringWidth("people")) / 2, y + d / 2 + 20);
             for (int i = 0; i < keys.size(); i++) {
-                int ly = legendY(i); Color c = Theme.SERIES[(i + 2) % Theme.SERIES.length];
+                int ly = legendY(i); Color c = Theme.SERIES[i % Theme.SERIES.length];
                 g2.setColor(c); g2.fill(new RoundRectangle2D.Float(8, ly - 9, 10, 10, 3, 3));
                 g2.setFont(i == hover ? Theme.H3 : Theme.BODY); g2.setColor(i == hover ? Theme.TEXT : Theme.TEXT2); g2.drawString(keys.get(i), 26, ly);
                 String pc = Math.round(100 * vals.get(i) / total) + "%"; g2.drawString(pc, getWidth() - 8 - g2.getFontMetrics().stringWidth(pc), ly);
@@ -144,11 +143,8 @@ public class DashboardView extends JPanel implements MainFrame.Page {
                 float a = Theme.easeOut(in * 2.2f - i * 0.22f); if (a <= 0) continue;
                 Employee e = data.get(i); int y = i * 50 + Math.round((1 - a) * 14);
                 g2.setComposite(AlphaComposite.SrcOver.derive(a));
-                Color c = Theme.SERIES[Math.abs(e.id.hashCode()) % Theme.SERIES.length];
-                g2.setPaint(new GradientPaint(0, y, c, 36, y + 36, Theme.mix(c, Theme.ACCENT2, 0.6f))); g2.fill(new Ellipse2D.Float(0, y + 4, 36, 36));
-                g2.setFont(Theme.H3); g2.setColor(Color.WHITE); String ini = initials(e.name); FontMetrics fm = g2.getFontMetrics();
-                g2.drawString(ini, 18 - fm.stringWidth(ini) / 2, y + 27);
-                g2.setColor(Theme.TEXT); g2.drawString(trim(e.name, 20), 48, y + 19);
+                Theme.avatar(g2, 0, y + 4, 36, e.id, e.name);
+                g2.setFont(Theme.H3); g2.setColor(Theme.TEXT); g2.drawString(trim(e.name, 20), 48, y + 19);
                 g2.setFont(Theme.SMALL); g2.setColor(Theme.TEXT2); g2.drawString(trim(e.designation, 22) + " · #" + e.id, 48, y + 36);
             }
             g2.dispose();

@@ -21,7 +21,7 @@ public class EmployeesView extends JPanel implements MainFrame.Page {
         @Override protected void configureEnclosingScrollPane() { super.configureEnclosingScrollPane(); Container p = SwingUtilities.getAncestorOfClass(JScrollPane.class, this); if (p != null) ((JScrollPane) p).setBorder(null); }
     };
     private final JLabel count = Theme.label("", Theme.SMALL, Theme.TEXT2);
-    private final Theme.Button edit = new Theme.Button("Edit", Theme.ACCENT, Theme.TEXT, true), delete = new Theme.Button("Delete", Theme.RED, Theme.TEXT, true);
+    private final Theme.Button edit = new Theme.Button("Edit", Theme.ACCENT, Theme.TEXT, true), delete = new Theme.Button("Delete", Theme.RED, Theme.RED, true);
     private List<Employee> rows = new ArrayList<Employee>();
     private int hoverRow = -1; private float fade = 1f;
 
@@ -76,7 +76,7 @@ public class EmployeesView extends JPanel implements MainFrame.Page {
         h.setDefaultRenderer((t, v, s, f, r, c) -> {
             JLabel l = Theme.label(String.valueOf(v).toUpperCase(), Theme.LABEL, Theme.MUTED);
             l.setBorder(new CompoundBorder(new MatteBorder(0, 0, 1, 0, Theme.BORDER), new EmptyBorder(0, c == 0 ? 16 : 10, 0, 10)));
-            l.setOpaque(true); l.setBackground(Theme.CARD); return l;
+            l.setOpaque(true); l.setBackground(Theme.SIDEBAR); return l;
         });
         table.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
             public Component getTableCellRendererComponent(JTable t, Object v, boolean sel, boolean foc, int r, int c) {
@@ -95,24 +95,22 @@ public class EmployeesView extends JPanel implements MainFrame.Page {
             Graphics2D g2 = Theme.smooth(g);
             float a = Theme.easeOut(fade * 2.5f - r * 0.12f);
             g2.setComposite(AlphaComposite.SrcOver.derive(Math.max(0, Math.min(1, a))));
-            Color bg = sel ? Theme.alpha(Theme.ACCENT, 70) : r == hoverRow ? Theme.alpha(Color.WHITE, 12) : new Color(0, 0, 0, 0);
+            Color bg = sel ? Theme.SOFT : r == hoverRow ? Theme.SIDEBAR : new Color(0, 0, 0, 0);
             g2.setColor(bg); g2.fillRect(0, 3, getWidth(), getHeight() - 6);
-            if (sel && c == 0) { g2.setColor(Theme.CYAN); g2.fill(new RoundRectangle2D.Float(0, 14, 3, getHeight() - 28, 3, 3)); }
-            g2.setColor(Theme.alpha(Theme.BORDER, 120)); g2.drawLine(0, getHeight() - 1, getWidth(), getHeight() - 1);
+            if (sel && c == 0) { g2.setColor(Theme.ACCENT); g2.fill(new RoundRectangle2D.Float(0, 14, 3, getHeight() - 28, 3, 3)); }
+            g2.setColor(Theme.BORDER); g2.drawLine(0, getHeight() - 1, getWidth(), getHeight() - 1);
             int dx = Math.round((1 - a) * 16);
             if (c == 0) {
-                Employee e = rows.get(r); Color col = Theme.SERIES[Math.abs(e.id.hashCode()) % Theme.SERIES.length];
-                g2.setPaint(new GradientPaint(16, 10, col, 50, 44, Theme.mix(col, Theme.ACCENT2, 0.6f))); g2.fill(new Ellipse2D.Float(16 + dx, 11, 32, 32));
-                g2.setFont(Theme.LABEL); g2.setColor(Color.WHITE); String ini = DashboardView.RecentList.initials(e.name);
-                g2.drawString(ini, 32 + dx - g2.getFontMetrics().stringWidth(ini) / 2, 31);
+                Employee e = rows.get(r);
+                Theme.avatar(g2, 16 + dx, 11, 32, e.id, e.name);
                 g2.setFont(Theme.H3); g2.setColor(Theme.TEXT); g2.drawString(DashboardView.RecentList.trim(e.name, 24), 58 + dx, 25);
                 g2.setFont(Theme.SMALL); g2.setColor(Theme.TEXT2); g2.drawString("Born " + e.dob, 58 + dx, 41);
             } else if (c == 1) {
                 g2.setFont(Theme.font(Font.BOLD, 12f)); int w = g2.getFontMetrics().stringWidth(v) + 16;
-                g2.setColor(Theme.alpha(Theme.ACCENT2, 60)); g2.fill(new RoundRectangle2D.Float(10 + dx, 16, w, 22, 11, 11));
-                g2.setColor(new Color(196, 181, 253)); g2.drawString(v, 18 + dx, 31);
+                g2.setColor(Theme.GREY); g2.fill(new RoundRectangle2D.Float(10 + dx, 16, w, 22, 11, 11));
+                g2.setColor(Theme.TEXT2); g2.drawString(v, 18 + dx, 31);
             } else {
-                g2.setFont(c == 6 ? Theme.H3 : Theme.BODY); g2.setColor(c == 6 ? Theme.GREEN : Theme.TEXT2);
+                g2.setFont(c == 6 ? Theme.H3 : Theme.BODY); g2.setColor(c == 6 ? Theme.TEXT : Theme.TEXT2);
                 String s = v; FontMetrics fm = g2.getFontMetrics(); while (fm.stringWidth(s) > getWidth() - 20 && s.length() > 2) s = s.substring(0, s.length() - 2) + "…";
                 g2.drawString(s, 10 + dx, 32);
             }
